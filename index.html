@@ -307,6 +307,7 @@ function makeGround(lv){
   g.fillStyle='#d6b77c';rrect(g,700,1540,900,170,80);g.fill();g.strokeStyle='#a98a55';g.lineWidth=8;g.stroke();
   g.fillStyle='#bfa87c';g.fillRect(2050,150,420,380);
   if(lv===2){g.fillStyle='#e3d5b5';g.beginPath();g.ellipse(1650,1150,138,113,0,0,7);g.fill();g.fillStyle='#d8b67a';g.beginPath();g.ellipse(1650,1150,62,42,0,0,7);g.fill()}
+  for(const b of blocks){g.fillStyle='#ddcfae';g.fillRect(b.x-7,b.y-7,b.w+14,b.h+14);g.strokeStyle='rgba(120,95,60,.45)';g.lineWidth=2;g.strokeRect(b.x-7,b.y-7,b.w+14,b.h+14)}
   for(const pz of piazzas){g.fillStyle='#ddd0b0';g.fillRect(pz.x,pz.y,pz.w,pz.h);g.fillStyle='#6a9ab0';g.beginPath();g.arc(pz.x+pz.w/2,pz.y+pz.h/2,12,0,7);g.fill()}
   /* sun shadows: every building, tree and monument throws a shadow away from the sun, drawn on one mask so overlaps don't double-darken */
   const sc=document.createElement('canvas');sc.width=sc.height=N;const sg=sc.getContext('2d');sg.scale(N/WW,N/WH);sg.fillStyle=sg.strokeStyle='#28190f';
@@ -322,9 +323,28 @@ function makeGround(lv){
 
 /* --- world meshes --- */
 let WM={};
+/* street-level detail on every apartment block: shop doorways, counters with goods, amphorae, awnings and balconies.
+   All of it is merged into the static city mesh, so it costs triangles but no extra draw calls. */
+function shopFronts(arr,b,h){
+  const rs=rng(b.x*7+b.y*13),AW=['#a8452f','#c9a24a','#6f7f4a','#e3d5b4','#8a3a5a'];
+  const sides=[[b.x,b.y,1,0,0,-1,b.w],[b.x,b.y+b.h,1,0,0,1,b.w],[b.x,b.y,0,1,-1,0,b.h],[b.x+b.w,b.y,0,1,1,0,b.h]];
+  for(const[sx,sz,tx,tz,nx,nz,L]of sides){
+    /* a box centred u along the wall, o out from it; wd along the wall, dp out from it */
+    const pb=(u,o,y0,wd,dp,ht,c)=>{const cxp=sx+tx*u+nx*o,czp=sz+tz*u+nz*o,w=tx?wd:dp,d=tx?dp:wd;box(arr,cxp-w/2,czp-d/2,w,d,ht,c,y0)};
+    const pt=(u,o,y)=>[sx+tx*u+nx*o,y,sz+tz*u+nz*o];
+    const n=L>=90?2:1;
+    for(let k=0;k<n;k++){if(rs()<.15)continue;const u=L*(k+.5)/n+(rs()-.5)*8;
+      pb(u,.5,0,17,1.4,25,'#2b1d14');pb(u,1,25,22,2.4,3,'#6b4a2e');
+      if(rs()<.4){pb(u,3,0,15,5,10,'#cdb48a');pb(u,3.2,10,17,6,1.4,'#e6d7b5');
+        if(rs()<.4){pb(u-4,3,11.4,3.5,3.5,3,'#c08a4a');pb(u+3,3.4,11.4,3,3,3,rs()<.5?'#7a9a3a':'#b0503a')}}
+      if(rs()<.3){const a=u+(rs()<.5?-11:11),q=pt(a,3,5);emit(arr,G3.amph,chain(M4.T(q[0],5,q[2]),M4.S(2.6,10,2.6)),col('#a5603d'))}
+      if(rs()<.45){const c=col(AW[Math.floor(rs()*AW.length)]),A=pt(u-13,.3,34),B=pt(u+13,.3,34),C=pt(u+13,11,28),D=pt(u-13,11,28);face(arr,[A,B,C,D],c,[(A[0]+C[0])/2,20,(A[2]+C[2])/2])}}
+    if(h>140&&rs()<.3){const bw=L*.55;pb(L/2,3,78,bw,6,2,'#8a5a3a');pb(L/2,5.7,80,bw,.8,6,'#6b4a2e')}
+  }
+}
 function build3D(lv){
   if(!gl)return;
-  if(!G3.cube){G3.cube=unitCube();G3.cyl=unitCyl(10);G3.cone=unitCyl(8,0);G3.sph=unitSphere();
+  if(!G3.cube){G3.cube=unitCube();G3.cyl=unitCyl(10);G3.cone=unitCyl(8,0);G3.amph=unitCyl(6,.45);G3.sph=unitSphere();
     G3.mCube=upload(G3.cube);G3.mCyl=upload(G3.cyl);G3.mCone=upload(G3.cone);G3.mSph=upload(G3.sph);makeTextures();
     /* night sky: tiny star quads on a sphere around the camera, denser near the horizon (the part of the sky the camera sees) */
     const st=[],rs=rng(5);for(let i=0;i<320;i++){const a=rs()*Math.PI*2,el=.03+Math.pow(rs(),1.7)*1.45,s=1.6+rs()*2.6,b=.5+rs()*.5;
@@ -340,7 +360,7 @@ function build3D(lv){
   for(const b of solids){
     if(b.k==='insula'){const h=b.h3||(b.h3=150+Math.floor(r()*110));box(walls,b.x,b.y,b.w,b.h,h,plaster[Math.floor(r()*plaster.length)],0,r()*40);
       hipRoof(roofs,b.x-4,b.y-4,b.w+8,b.h+8,h,20+r()*6,b.roof);
-      if(r()<.5)box(stone,b.x+10,b.y+b.h,b.w-20,5,3,'#6b4a2e',44);if(r()<.4)box(stone,b.x+14,b.y-6,b.w-28,6,22,'#8a5a3a',0);}
+      shopFronts(stone,b,h);}
     else if(b.k==='temple'||b.k==='basilica'){
       const big=b.x===330,pod=big?26:14,colH=big?52:42;
       box(stone,b.x,b.y,b.w,b.h,pod,'#d8d0bc');
