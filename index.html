@@ -15,18 +15,21 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#120c09;overflow:hidden;touch-action:none;font:17px/1.5 Alegreya,Georgia,serif;color:#f3ead7;-webkit-user-select:none;user-select:none}
-#g,#c{display:block;position:fixed;inset:0}
+#g,#c{display:block;position:fixed;top:0;left:0}
 #c{z-index:2}
 .hide{display:none!important}
-#dlg{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,94vw);background:rgba(20,12,9,.94);border:2px solid #b8862f;border-radius:6px;padding:14px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:5}
+#dlg{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,94vw);max-height:64vh;overflow:auto;background:rgba(20,12,9,.96);border:2px solid #b8862f;border-radius:6px;padding:14px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:5;cursor:pointer}
 #dlg .who{font:800 15px Cinzel,serif;letter-spacing:.04em;margin-bottom:4px}
-#dlg .txt{font-size:17px;min-height:2.4em}
+#dlg .txt{font-size:18px;min-height:2.4em}
 #dlg .txt.nar{font-style:italic;color:#e5d6b6}
-#dlg .tap{text-align:right;font-size:13px;color:#b8862f;margin-top:4px}
+#dlg .gloss,#card .wtk{margin-top:10px;padding:6px 10px;border-left:3px solid #6fa8c8;background:rgba(111,168,200,.13);font-size:15px;line-height:1.4;color:#dbe9f1;border-radius:0 4px 4px 0}
+#dlg .gloss b,#card .wtk b{color:#bfe3f5}
+.gh{font:600 11px Cinzel,serif;letter-spacing:.1em;color:#8fc6e2;text-transform:uppercase}
+#dlg .tap{text-align:right;font-size:14px;color:#d8a84a;margin-top:6px}
 #dlg .ch{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-#dlg button,#card button{font:600 16px Alegreya,serif;background:#7d1d1d;color:#fff4dc;border:1px solid #d8a84a;border-radius:4px;padding:10px 14px;min-height:44px;text-align:left;cursor:pointer}
+#dlg button,#card button{font:600 17px Alegreya,serif;background:#7d1d1d;color:#fff4dc;border:1px solid #d8a84a;border-radius:4px;padding:10px 14px;min-height:44px;text-align:left;cursor:pointer}
 #dlg button:hover,#card button:hover,#dlg button:focus-visible,#card button:focus-visible{background:#a12a24;outline:2px solid #f0c060}
-#card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,4,.62);z-index:6;padding:16px}
+#card{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,4,.62);z-index:6;padding:16px}
 #card .inner{width:min(640px,100%);max-height:92vh;overflow:auto;background:linear-gradient(rgba(42,26,18,.97),rgba(26,16,11,.97));border:2px solid #b8862f;border-radius:6px;padding:24px clamp(16px,4vw,32px);box-shadow:0 20px 60px #000}
 #card .kick{font:600 14px Cinzel,serif;color:#d8a84a;letter-spacing:.08em}
 #card h1{font:800 clamp(28px,6vw,44px)/1.05 Cinzel,serif;margin:6px 0 14px;color:#fff1d0;text-wrap:balance}
@@ -37,18 +40,27 @@ html,body{margin:0;height:100%;background:#120c09;overflow:hidden;touch-action:n
 #card td,#card th{border-bottom:1px solid #5a3e28;padding:6px 4px;text-align:left;vertical-align:top}
 #card th{font:600 13px Cinzel,serif;color:#d8a84a}
 #card .small{font-size:14px;color:#cdbb98}
-#card ol{padding-left:1.2em}
+#card ol,#card ul{padding-left:1.2em}
+#card li{margin-bottom:.35em}
+#card h2{font:600 15px Cinzel,serif;color:#d8a84a;letter-spacing:.06em;margin:18px 0 6px}
+#card .bq{border:1px solid #8a6a3a;background:rgba(184,134,47,.12);padding:10px 14px;border-radius:4px;margin:0 0 14px}
+#card dl{margin:4px 0 10px}#card dt{font-weight:600;color:#fff1d0;margin-top:8px}#card dd{margin:0 0 0 14px;color:#e5d6b6}
+#card .wtk div+div{margin-top:3px}
+kbd{display:inline-block;min-width:1.7em;padding:0 .4em;margin:1px 0;border:1px solid #b8862f;border-bottom-width:3px;border-radius:4px;background:#2a1a12;font:600 14px/1.45 Alegreya,serif;text-align:center;color:#fff1d0}
 #atk{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;background:rgba(125,29,29,.85);border:2px solid #d8a84a;color:#fff4dc;font:800 14px Cinzel,serif;display:flex;align-items:center;justify-content:center;z-index:4;touch-action:none}
 #atk:active{background:#b5322a}
-@media (hover:hover) and (pointer:fine){#atk{display:none}}
+@media (hover:hover) and (pointer:fine){body:not(.touch) #atk{display:none}}
+#help{position:fixed;top:12px;left:210px;width:44px;height:44px;padding:0;border-radius:50%;background:rgba(20,12,9,.82);border:2px solid #b8862f;color:#ffe9b8;font:800 21px Cinzel,serif;z-index:4;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#help:hover,#help:focus-visible{background:#7d1d1d;outline:2px solid #f0c060}
 </style>
 </head>
 <body>
-<canvas id="g"></canvas>
-<canvas id="c"></canvas>
-<div id="atk">STRIKE</div>
-<div id="dlg" class="hide"><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="tap">tap or press space ▸</div></div>
-<div id="card" class="hide"><div class="inner"><div class="kick"></div><h1></h1><div class="body"></div><div class="btns"></div></div></div>
+<canvas id="g" aria-hidden="true"></canvas>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="atk" role="button" aria-label="Strike">STRIKE</div>
+<button id="help" class="hide" aria-label="Pause: help, controls and Roman words" title="Pause / help (Esc)">?</button>
+<div id="dlg" class="hide" role="dialog" aria-live="polite"><div class="who"></div><div class="txt"></div><div class="gloss hide"></div><div class="ch"></div><div class="tap"></div></div>
+<div id="card" class="hide" role="dialog" aria-modal="true" aria-labelledby="cardTitle"><div class="inner"><div class="kick"></div><h1 id="cardTitle"></h1><div class="body"></div><div class="btns"></div></div></div>
 <script>
 {
 'use strict';
@@ -64,6 +76,13 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 const R=Math.random, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>n.toLocaleString('en-US');
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+/* rounded-rectangle path with a fallback: ctx.roundRect is missing on Safari < 16 / Chrome < 99, and used to crash the game on load there */
+function rrect(g,x,y,w,h,r){g.beginPath();if(g.roundRect){g.roundRect(x,y,w,h,r);return}r=Math.min(r,w/2,h/2);g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+/* input mode decides which control hints to show; it follows whatever the player actually uses */
+let TOUCH=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('touch',TOUCH);
+function setTouch(t){if(TOUCH===t)return;TOUCH=t;document.body.classList.toggle('touch',t);tapHint()}
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const now=()=>performance.now();
 
 /* ================= WORLD ================= */
 const WW=2600,WH=1900;
@@ -111,17 +130,26 @@ function moveEnt(e,dx,dy,r){let m=0;if(!blocked(e.x+dx,e.y,r)){e.x+=dx;m++}if(!b
 function freeSpot(){for(let k=0;k<200;k++){const x=120+R()*(WW-200),y=40+R()*(WH-80);
   if(ov(x-20,y-20,40,40,[2050,150,420,380])||ov(x-20,y-20,40,40,LM.palace))continue;
   if(!blocked(x,y,14))return{x,y}}return{x:1275,y:500}}
+/* nearest walkable point to (x,y), so scripted characters never spawn inside a building */
+function nearFree(x,y,r){if(!blocked(x,y,r))return{x,y};for(let k=1;k<80;k++){const a=k*2.4,d=4+k*3;const nx=x+Math.cos(a)*d,ny=y+Math.sin(a)*d;if(!blocked(nx,ny,r))return{x:nx,y:ny}}return{x,y}}
+/* roof height of each solid: the camera only pulls in for things tall enough to hide the player */
+function solidH(b){switch(b.k){case'insula':return(b.h3||120)+22;case'temple':return b.x===330?108:78;case'basilica':return 78;case'pwall':return 46;case'room':return 102;case'cwall':return 64;case'hq':return 82;case'barr':return 42;default:return 0}}
+function camBlocked(x,y,r,h){for(const b of solids)if(solidH(b)>h&&hitRect(x,y,r,b))return true;
+  if(S.gate&&h<60&&hitRect(x,y,r,GATE))return true;
+  for(const e of ellipses){const dx=(x-e.cx)/(e.rx+r),dy=(y-e.cy)/(e.ry+r);if(h<100&&dx*dx+dy*dy<1)return true}return false}
+const MS=.12;/* minimap is built at twice its on-screen size so it stays sharp on high-DPI screens */
 function buildMini(){
-  const s=.06;mini=document.createElement('canvas');mini.width=WW*s;mini.height=WH*s;const m=mini.getContext('2d');
-  m.fillStyle='#d8c8a2';m.fillRect(0,0,mini.width,mini.height);
-  m.fillStyle='#4f7f95';m.fillRect(0,0,85*s,mini.height);
-  m.fillStyle='#a9b07a';m.fillRect(250*s,650*s,330*s,300*s);
-  m.fillStyle='#ece3cc';m.fillRect(650*s,700*s,450*s,260*s);
-  m.fillStyle='#e8dfc8';m.fillRect(750*s,1100*s,600*s,380*s);
-  m.fillStyle='#d2b47c';m.fillRect(700*s,1540*s,900*s,170*s);
-  m.fillStyle='#8a7d66';m.fillRect(2050*s,150*s,420*s,380*s);
-  for(const b of blocks){m.fillStyle='#a5644a';m.fillRect(b.x*s,b.y*s,b.w*s,b.h*s)}
-  if(LV===2){m.fillStyle='#e3d5b5';m.beginPath();m.ellipse(1650*s,1150*s,130*s,105*s,0,0,7);m.fill()}
+  mini=document.createElement('canvas');mini.width=Math.round(WW*MS);mini.height=Math.round(WH*MS);const m=mini.getContext('2d');m.scale(MS,MS);
+  m.fillStyle='#d8c8a2';m.fillRect(0,0,WW,WH);
+  m.fillStyle='#4f7f95';m.fillRect(0,0,85,WH);
+  m.fillStyle='#a9b07a';rrect(m,240,640,350,320,70);m.fill();
+  m.fillStyle='#ece3cc';m.fillRect(650,700,450,260);
+  m.fillStyle='#e8dfc8';m.fillRect(750,1100,600,380);
+  m.fillStyle='#d2b47c';rrect(m,700,1540,900,170,80);m.fill();
+  m.fillStyle='#bfa87c';m.fillRect(2050,150,420,380);
+  for(const b of solids){if(b.k==='river'||b.k==='tree')continue;
+    m.fillStyle=b.k==='insula'?'#a5644a':b.k==='cwall'||b.k==='pwall'?'#5e4a34':b.k==='temple'||b.k==='basilica'?'#fbf6ea':'#b07a56';m.fillRect(b.x,b.y,b.w,b.h)}
+  if(LV===2){m.fillStyle='#e3d5b5';m.beginPath();m.ellipse(1650,1150,130,105,0,0,7);m.fill();m.strokeStyle='#8a7d66';m.lineWidth=8;m.stroke()}
 }
 
 /* ================= STATE ================= */
@@ -131,14 +159,15 @@ let peds=[],trail=[],toasts=[];
 let RES={};try{RES=JSON.parse(localStorage.getItem('praet_res')||'{}')}catch(e){RES={}}
 function saveRes(){try{localStorage.setItem('praet_res',JSON.stringify(RES))}catch(e){}}
 function toast(t,c){toasts.push({t,c:c||'#fff1d0',life:2.6})}
-function addFama(n){S.fama=clamp(S.fama+n,0,100);toast(`Fama ${n>0?'+':''}${n}`,n>0?'#9fe39a':'#ff9a8a')}
-function addPurse(n){S.purse+=n;toast(`${n>0?'+':''}${fmt(n)} HS`,n>0?'#ffe08a':'#ff9a8a')}
+function addFama(n){S.fama=clamp(S.fama+n,0,100);toast(`Reputation ${n>0?'+':''}${n}`,n>0?'#9fe39a':'#ff9a8a')}
+function addPurse(n){S.purse+=n;toast(`${n>0?'+':''}${fmt(n)} sesterces`,n>0?'#ffe08a':'#ff9a8a')}
 
 /* ================= LOOKS & DRAW ================= */
 const LOOK={
   player:{b:'#a3262a',helm:'#aab3bd',crest:'#e0302a'},
   guard:{b:'#86282a',helm:'#9aa3ad',crest:'#b82a26'},
   chaerea:{b:'#5e1a1a',helm:'#c7a75a',crest:'#f2efe6',big:1},
+  prefect:{b:'#3e1838',helm:'#d9b75a',crest:'#2a1a40',armor:'#c9b27a',big:1},
   caligula:{b:'#5b1f6e',hair:'#3a2a1a',gold:1,toga:1},
   claudius:{b:'#e9e2d0',hair:'#9a9a9a',stripe:'#6a2380'},
   pertinax:{b:'#e9e2d0',hair:'#e6e6e6',stripe:'#6a2380'},
@@ -172,19 +201,28 @@ const hexC={};function col(h){if(hexC[h])return hexC[h];const n=parseInt(h.slice
 
 const VS=`attribute vec3 aP,aN,aC;attribute vec2 aU;uniform mat4 uM,uVP;uniform vec3 uTint;varying vec3 vN,vC,vW;varying vec2 vU;
 void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=(uM*vec4(aN,0.)).xyz;vC=aC*uTint;vU=aU;gl_Position=uVP*w;}`;
-const FS=`precision mediump float;varying vec3 vN,vC,vW;varying vec2 vU;uniform sampler2D uTex;uniform float uUseTex,uAlpha,uEmis;
-uniform vec3 uL,uLC,uAmb,uFogC,uCam,uPL,uPLC;uniform vec2 uFog;
-void main(){vec3 c=vC;if(uUseTex>.5)c*=texture2D(uTex,vU).rgb;vec3 n=normalize(vN);
- vec3 lit=uAmb+uLC*max(dot(n,uL),0.)+uAmb*.25*max(n.y,0.);
+/* uEmis: 0 lit surface, 1 glowing marker (light fog), 2 sky dome (gradient from horizon/fog colour up to uSkyT), 3 flat colour (stars, flames)
+   uAO: darken the foot of walls for contact shadows. uWin: at night, light up some window panes of the wall texture. */
+const FS=`precision mediump float;varying vec3 vN,vC,vW;varying vec2 vU;uniform sampler2D uTex;uniform float uUseTex,uAlpha,uEmis,uWin,uAO;
+uniform vec3 uL,uLC,uAmb,uFogC,uCam,uPL,uPLC,uSkyT;uniform vec2 uFog;
+void main(){
+ if(uEmis>2.5){gl_FragColor=vec4(vC,uAlpha);return;}
+ if(uEmis>1.5){vec3 d=normalize(vW-uCam);gl_FragColor=vec4(mix(uFogC,uSkyT,smoothstep(-.03,.42,d.y)),1.);return;}
+ vec3 c=vC,t=vec3(1.);if(uUseTex>.5){t=texture2D(uTex,vU).rgb;c*=t;}vec3 n=normalize(vN);
+ vec3 lit=uAmb+uLC*max(dot(n,uL),0.)+uAmb*.12*max(n.y,0.);
  vec3 pv=uPL-vW;float pd=length(pv);float pa=max(0.,1.-pd/300.);lit+=uPLC*pa*pa*(.35+.65*max(dot(n,pv/max(pd,.001)),0.));
- vec3 o=uEmis>.5?c:c*lit;float f=clamp((length(vW-uCam)-uFog.x)/(uFog.y-uFog.x),0.,1.);
- gl_FragColor=vec4(mix(o,uFogC,uEmis>.5?f*.4:f),uAlpha);}`;
+ if(uAO>.5)lit*=mix(1.,mix(.66,1.,clamp(vW.y/34.,0.,1.)),1.-abs(n.y));
+ vec3 o=uEmis>.5?c:c*lit;
+ if(uEmis<.5)o=mix(o,.8+.2*(1.-exp((.8-o)*5.)),step(.8,o));
+ float w=0.;if(uWin>.5){vec2 cl=floor(vU);w=smoothstep(.36,.24,t.r)*step(fract(cl.x*.618+cl.y*.377+cl.x*cl.y*.13),.28);o=mix(o,vec3(1.,.74,.38),w);}
+ float f=clamp((length(vW-uCam)-uFog.x)/(uFog.y-uFog.x),0.,1.);
+ gl_FragColor=vec4(mix(o,uFogC,(uEmis>.5?f*.4:f)*(1.-.5*w)),uAlpha);}`;
 let PRG,A={},U={};
 function glInit(){
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
   PRG=gl.createProgram();gl.attachShader(PRG,sh(gl.VERTEX_SHADER,VS));gl.attachShader(PRG,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(PRG);gl.useProgram(PRG);
   for(const a of['aP','aN','aC','aU']){A[a]=gl.getAttribLocation(PRG,a);gl.enableVertexAttribArray(A[a])}
-  for(const u of['uM','uVP','uTint','uTex','uUseTex','uAlpha','uEmis','uL','uLC','uAmb','uFogC','uCam','uPL','uPLC','uFog'])U[u]=gl.getUniformLocation(PRG,u);
+  for(const u of['uM','uVP','uTint','uTex','uUseTex','uAlpha','uEmis','uL','uLC','uAmb','uFogC','uCam','uPL','uPLC','uFog','uWin','uAO','uSkyT'])U[u]=gl.getUniformLocation(PRG,u);
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
 }
 const STRIDE=11;
@@ -195,7 +233,7 @@ function drawMesh(m,M,tint,o={}){
   if(boundBuf!==m.b){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(A.aP,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(A.aN,3,gl.FLOAT,false,44,12);gl.vertexAttribPointer(A.aC,3,gl.FLOAT,false,44,24);gl.vertexAttribPointer(A.aU,2,gl.FLOAT,false,44,36);boundBuf=m.b}
   gl.uniformMatrix4fv(U.uM,false,M);gl.uniform3fv(U.uTint,tint||[1,1,1]);
   gl.uniform1f(U.uUseTex,o.tex?1:0);if(o.tex){gl.bindTexture(gl.TEXTURE_2D,o.tex)}
-  gl.uniform1f(U.uAlpha,o.a==null?1:o.a);gl.uniform1f(U.uEmis,o.emis?1:0);
+  gl.uniform1f(U.uAlpha,o.a==null?1:o.a);gl.uniform1f(U.uEmis,+(o.emis||0));
   gl.drawArrays(gl.TRIANGLES,0,m.n);
 }
 function mkTex(canvas,repeat){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
@@ -251,22 +289,34 @@ function makeTextures(){
   g.fillStyle='rgba(120,100,70,.5)';for(const yy of[46,88])g.fillRect(0,yy,128,4);
   TEX.arch=mkTex(c,true);
 }
+const LAND='#a4a46c',SHX=.27,SHZ=.21;/* countryside colour; sun-shadow length per unit of height (the sun is to the north-west) */
 function makeGround(lv){
   const N=2048,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.scale(N/WW,N/WH);
   g.fillStyle='#cdbb94';g.fillRect(0,0,WW,WH);
   const rr=rng(3);for(let i=0;i<9000;i++){g.fillStyle=rr()<.5?'rgba(255,245,220,.05)':'rgba(90,70,40,.05)';g.fillRect(rr()*WW,rr()*WH,6+rr()*10,4+rr()*6)}
+  /* fade the city's edges into the countryside so the map doesn't end at a hard line */
+  const eg=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,LAND);gr.addColorStop(1,'rgba(164,164,108,0)');g.fillStyle=gr;g.fillRect(rx,ry,rw,rh)};
+  eg(0,0,0,110,0,0,WW,110);eg(0,WH,0,WH-110,0,WH-110,WW,110);eg(WW,0,WW-110,0,WW-110,0,110,WH);
   g.fillStyle='#4f7f95';g.fillRect(0,0,88,WH);g.fillStyle='rgba(200,230,240,.35)';for(let y=0;y<WH;y+=40)g.fillRect(14+(y%80?10:0),y,40,3);
-  g.fillStyle='#9fa86d';g.beginPath();g.roundRect(240,640,350,320,70);g.fill();
+  g.fillStyle='#9fa86d';rrect(g,240,640,350,320,70);g.fill();
   g.fillStyle='#e9e0c8';g.fillRect(650,700,450,260);g.strokeStyle='rgba(140,120,90,.35)';g.lineWidth=2;
   for(let i=0;i<=450;i+=25){g.beginPath();g.moveTo(650+i,700);g.lineTo(650+i,960);g.stroke()}for(let j=0;j<=260;j+=25){g.beginPath();g.moveTo(650,700+j);g.lineTo(1100,700+j);g.stroke()}
   g.fillStyle='#efe7d4';g.fillRect(750,1100,600,380);
   g.strokeStyle='rgba(130,95,60,.55)';g.lineWidth=7;for(let r=40;r<=170;r+=20){g.beginPath();g.arc(780,1300,r,-1.2,1.2);g.stroke()}
   g.fillStyle='rgba(80,55,35,.25)';g.fillRect(1090,1150,60,300);
-  g.fillStyle='#d6b77c';g.beginPath();g.roundRect(700,1540,900,170,80);g.fill();g.strokeStyle='#a98a55';g.lineWidth=8;g.stroke();
+  g.fillStyle='#d6b77c';rrect(g,700,1540,900,170,80);g.fill();g.strokeStyle='#a98a55';g.lineWidth=8;g.stroke();
   g.fillStyle='#bfa87c';g.fillRect(2050,150,420,380);
   if(lv===2){g.fillStyle='#e3d5b5';g.beginPath();g.ellipse(1650,1150,138,113,0,0,7);g.fill();g.fillStyle='#d8b67a';g.beginPath();g.ellipse(1650,1150,62,42,0,0,7);g.fill()}
   for(const pz of piazzas){g.fillStyle='#ddd0b0';g.fillRect(pz.x,pz.y,pz.w,pz.h);g.fillStyle='#6a9ab0';g.beginPath();g.arc(pz.x+pz.w/2,pz.y+pz.h/2,12,0,7);g.fill()}
-  g.fillStyle='rgba(40,25,15,.28)';for(const b of solids){if(b.k==='river'||b.k==='tree')continue;g.fillRect(b.x+6,b.y+6,b.w+8,b.h+8)}
+  /* sun shadows: every building, tree and monument throws a shadow away from the sun, drawn on one mask so overlaps don't double-darken */
+  const sc=document.createElement('canvas');sc.width=sc.height=N;const sg=sc.getContext('2d');sg.scale(N/WW,N/WH);sg.fillStyle=sg.strokeStyle='#28190f';
+  for(const b of solids){const H=solidH(b);if(!H)continue;const dx=H*SHX,dz=H*SHZ;
+    sg.beginPath();sg.moveTo(b.x,b.y);sg.lineTo(b.x+b.w,b.y);sg.lineTo(b.x+b.w+dx,b.y+dz);sg.lineTo(b.x+b.w+dx,b.y+b.h+dz);sg.lineTo(b.x+dx,b.y+b.h+dz);sg.lineTo(b.x,b.y+b.h);sg.closePath();sg.fill()}
+  for(const t of trees){sg.beginPath();if(t.k==='p')sg.ellipse(t.x+15,t.y+11,27,25,.6,0,7);else{sg.moveTo(t.x-7,t.y+5);sg.lineTo(t.x+5,t.y-7);sg.lineTo(t.x+21,t.y+17)}sg.fill()}
+  sg.lineWidth=6;sg.beginPath();sg.moveTo(1150,1624);sg.lineTo(1150+96*SHX,1624+96*SHZ);sg.stroke();
+  if(lv===2){sg.beginPath();sg.ellipse(1650+100*SHX,1150+100*SHZ,130,105,0,0,7);sg.fill()}
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.3;g.drawImage(sc,0,0);g.restore();
+  g.fillStyle='rgba(40,25,15,.14)';for(const b of solids){if(solidH(b))g.fillRect(b.x-3,b.y-3,b.w+6,b.h+6)}
   return mkTex(c,false);
 }
 
@@ -275,9 +325,14 @@ let WM={};
 function build3D(lv){
   if(!gl)return;
   if(!G3.cube){G3.cube=unitCube();G3.cyl=unitCyl(10);G3.cone=unitCyl(8,0);G3.sph=unitSphere();
-    G3.mCube=upload(G3.cube);G3.mCyl=upload(G3.cyl);G3.mCone=upload(G3.cone);G3.mSph=upload(G3.sph);makeTextures()}
+    G3.mCube=upload(G3.cube);G3.mCyl=upload(G3.cyl);G3.mCone=upload(G3.cone);G3.mSph=upload(G3.sph);makeTextures();
+    /* night sky: tiny star quads on a sphere around the camera, denser near the horizon (the part of the sky the camera sees) */
+    const st=[],rs=rng(5);for(let i=0;i<320;i++){const a=rs()*Math.PI*2,el=.03+Math.pow(rs(),1.7)*1.45,s=1.6+rs()*2.6,b=.5+rs()*.5;
+      const d=[Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el)],u=nrm(crs(d,[0,1,0])),v=crs(u,d);
+      const p=(i2,j)=>[0,1,2].map(k=>d[k]*1300+(u[k]*i2+v[k]*j)*s);face(st,[p(-1,-1),p(1,-1),p(1,1),p(-1,1)],[b,b,Math.min(1,b*1.08)])}
+    G3.mStars=upload(st)}
   for(const k in WM)if(WM[k]&&WM[k].b)gl.deleteBuffer(WM[k].b);
-  const walls=[],stone=[],roofs=[],colos=[],grd=[];
+  const walls=[],stone=[],roofs=[],colos=[],grd=[],land=[];
   const r=rng(77),plaster=['#e2c79c','#d9b98a','#e8d3ab','#cfa877','#e4cfa6','#d6a978','#ead9b8'];
   for(const b of solids){
     if(b.k==='insula'){const h=b.h3||(b.h3=88+Math.floor(r()*80));box(walls,b.x,b.y,b.w,b.h,h,plaster[Math.floor(r()*plaster.length)],0,r()*40);
@@ -312,8 +367,15 @@ function build3D(lv){
       face(stone,[p(a0,122,97,100),p(a1,122,97,100),p(a1,66,46,18),p(a0,66,46,18)],col('#b9a682'),[E.cx,200,E.cy])}}
   vp(grd,[0,0,0],[0,1,0],W1,[0,0]);vp(grd,[WW,0,0],[0,1,0],W1,[1,0]);vp(grd,[WW,0,WH],[0,1,0],W1,[1,1]);
   vp(grd,[0,0,0],[0,1,0],W1,[0,0]);vp(grd,[WW,0,WH],[0,1,0],W1,[1,1]);vp(grd,[0,0,WH],[0,1,0],W1,[0,1]);
+  /* countryside beyond the city edge: fields, the Tiber running on, scattered pines and low hills fading into the haze */
+  const qd=(arr,x0,z0,x1,z1,y,c)=>face(arr,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],col(c),[(x0+x1)/2,y-10,(z0+z1)/2]);
+  qd(land,-4000,-4000,WW+4000,WH+4000,-.8,LAND);qd(land,0,-4000,88,WH+4000,-.4,'#4f7f95');
+  const r2=rng(9);for(let i=0;i<110;i++){let x,y;do{x=-800+r2()*(WW+1600);y=-800+r2()*(WH+1600)}while((x>-40&&x<WW+40&&y>-40&&y<WH+40)||(x>-30&&x<120));
+    if(r2()<.55){cyl(stone,x,y,3,10,'#5a3d28');emit(stone,G3.cone,chain(M4.T(x,44,y),M4.S(9,70,9)),col('#3f5a30'))}
+    else{cyl(stone,x,y,3.5,46,'#6b4a32');emit(stone,G3.sph,chain(M4.T(x,54,y),M4.S(30,10,30)),col('#4f6b35'))}}
+  for(const[hx,hz,rx,rz,h]of[[-1300,500,900,700,170],[-1200,1700,800,800,150],[3900,300,900,700,190],[3800,1700,800,900,140],[1300,-1300,1100,600,160],[1200,3200,1200,700,150]])emit(land,G3.sph,chain(M4.T(hx,-h*.35,hz),M4.S(rx,h,rz)),col('#8c9563'));
   if(TEX.ground)gl.deleteTexture(TEX.ground);TEX.ground=makeGround(lv);
-  WM={walls:upload(walls),stone:upload(stone),roofs:upload(roofs),colos:upload(colos),ground:upload(grd)};boundBuf=null;
+  WM={walls:upload(walls),stone:upload(stone),roofs:upload(roofs),colos:upload(colos),ground:upload(grd),land:upload(land)};boundBuf=null;
 }
 
 /* --- people --- */
@@ -343,7 +405,6 @@ function personParts(L,walk,swingT,armed){
   if(L.sack)add(G3.mSph,chain(M4.T(-8,26,0),M4.S(5.5,6.5,5.5)),'#8a6a3a');
   return out;
 }
-const partCache=new Map();
 function drawPerson3(e,x,z,dir,L,walk,down,swingT,armed){
   let M=chain(M4.T(x,down?4.5:0,z),M4.Ry(-dir));if(down)M=M4.mul(M,M4.Rz(-1.5));
   if(L.big)M=M4.mul(M,M4.S(1.1,1.1,1.1));
@@ -353,32 +414,100 @@ function drawPerson3(e,x,z,dir,L,walk,down,swingT,armed){
 let BLOBS=[];
 /* ================= DIALOG & CARDS ================= */
 const COLS={Chaerea:'#ff8a7a',Caesar:'#d9a6ff',Claudius:'#e8d3ff',Sabinus:'#ffb38a',Gratus:'#ffd27a',Pertinax:'#e8e8ff',Sulpicianus:'#b8e0ff',Julianus:'#ffe08a',Flavius:'#ffc6a0',Laetus:'#ff9c9c',Centurion:'#ffb0b0',Auctioneer:'#a8e6cf'};
-const dlg={q:[],choices:null,done:null,btns:[],choicesShown:false};
+const dlg={q:[],choices:null,done:null,btns:[],cs:[],choicesShown:false,at:0};
 const D$=$('#dlg');
-function runDialog(lines,choices,done){dlg.choicesShown=false;dlg.q=(lines||[]).slice();dlg.choices=choices||null;dlg.done=done||null;D$.classList.remove('hide');$('#atk').classList.add('hide');
+/* ---- word help: plain-language definitions for words and names a 7th grader may not know.
+   The first time a term appears in a level it is explained under the dialog line ("Word help")
+   or at the foot of a story card ("Words to know"). All of them are in the Roman Words card. ---- */
+const GLOSS=[
+ {k:'Praetorian Guard',re:/Praetorian/,c:'w',na:1,d:'the emperor\'s own bodyguard: several thousand soldiers who lived in a walled camp at the edge of Rome.'},
+ {k:'tribunes of the people',re:/tribunes? of the people/i,c:'w',d:'elected officials whose old job was to protect ordinary citizens. Not army officers!'},
+ {k:'tribune',re:/\btribunes?\b(?! of the people)/i,c:'w',d:'a senior officer in the Guard, in charge of a unit of soldiers.'},
+ {k:'watchword',re:/\bwatchword/i,c:'w',d:'a secret password the guards say to each other at their posts.'},
+ {k:'sesterces',re:/\bsesterc/i,c:'w',d:'Roman coins (written HS). A guardsman was paid a few thousand sesterces a year.'},
+ {k:'Senate',re:/\bsenat(e|or|ors)\b/i,c:'w',d:'a council of Rome\'s richest, most important men. Under the emperors it had honor but little real power.'},
+ {k:'Republic',re:/\bRepublic\b/,c:'w',d:'Rome before the emperors, run by the Senate and by officials elected every year. It ended about 70 years before AD 41.'},
+ {k:'cohort',re:/\bcohorts?\b/i,c:'w',d:'a unit of several hundred soldiers.'},
+ {k:'legions',re:/\blegion(ary|aries|s)?\b/i,c:'w',d:'the main Roman army, stationed far away on the frontiers. A legionary is a soldier in a legion.'},
+ {k:'centurion',re:/\bcenturions?\b/i,c:'w',d:'an officer in charge of about 80 to 100 soldiers.'},
+ {k:'prefect',re:/\bprefect\b/i,c:'w',d:'a top official picked by the emperor. The Guard\'s prefect commanded the whole Guard; the city prefect kept order in Rome.'},
+ {k:'Imperator',re:/\bImperator\b/,c:'w',d:'Latin for "commander." Soldiers shouted it to hail a new emperor. Our word "emperor" comes from it.'},
+ {k:'treason',re:/\btreason\b/i,c:'w',d:'betraying your ruler or your country. The punishment was death.'},
+ {k:'conspiracy',re:/\bconspira/i,c:'w',d:'a secret plot by a group of people, for example to kill a ruler. The plotters are conspirators.'},
+ {k:'mutiny',re:/\bmutin/i,c:'w',d:'soldiers rebelling against their own commanders.'},
+ {k:'toga',re:/\btoga\b/i,c:'w',d:'the big white wool robe Roman citizens wore on formal occasions.'},
+ {k:'province',re:/\bprovinces?\b/i,c:'w',d:'a region outside Italy that Rome had conquered and ruled.'},
+ {k:'consul',re:/\bconsul\b/i,c:'w',d:'one of the two top officials chosen each year. Under the emperors it was an honor with little power.'},
+ {k:'German bodyguard',re:/\bGermans?\b/,c:'w',d:'the emperor\'s private bodyguards, recruited from tribes beyond the Rhine River. They were loyal to the emperor himself, not to Rome.'},
+ {k:'gladiator',re:/\bgladiator/i,c:'w',d:'a fighter who battled in the arena to entertain crowds.'},
+ {k:'auction',re:/\bauction/i,c:'w',d:'a sale where buyers bid against each other, and the highest offer wins.'},
+ {k:'"protection" money',re:/\bprotect/i,c:'w',d:'money people pay so that the men "protecting" them will leave them alone.'},
+ {k:'Jupiter',re:/\bJupiter\b/,c:'w',d:'the king of the Roman gods.'},
+ {k:'fama',re:/\bfama\b/i,c:'w',d:'Latin for reputation: what people say about you. Our word "fame" comes from it.'},
+ {k:'Palatine',re:/\bPalatine\b/,c:'p',d:'the hill where the emperors lived. Our word "palace" comes from its name.'},
+ {k:'Forum',re:/\bForum\b/,c:'p',d:'Rome\'s main public square, full of temples, law courts and speeches.'},
+ {k:'Subura',re:/\bSubura\b/,c:'p',d:'a crowded, noisy neighborhood of apartment blocks and little shops.'},
+ {k:'Capitol',re:/\bCapitol\b/,c:'p',d:'the hill with the great temple of Jupiter, the center of Roman religion.'},
+ {k:'Flavian Amphitheater',re:/Flavian Amphitheater/,c:'p',d:'the giant arena we call the Colosseum. It opened in AD 80.'},
+ {k:'Rhine',re:/\bRhine\b/,c:'p',d:'a big river in Germany. It was the edge of the Roman Empire.'},
+ {k:'Asia',re:/\bAsia\b/,c:'p',d:'here it means the Roman province of Asia, in what is now western Turkey.'},
+ {k:'Alexandria',re:/\bAlexandria\b/,c:'p',d:'a rich, famous city in Egypt.'},
+ {k:'Tungrians',re:/\bTungrian/,c:'p',d:'a people from what is now Belgium. Many of them served in Rome\'s army.'},
+ {k:'Caligula',re:/\bCaligula\b/,c:'n',d:'nickname of the emperor Gaius (ruled AD 37 to 41). It means "Little Boot": as a boy in army camps he wore a tiny soldier\'s uniform.'},
+ {k:'Caesar',re:/\bCaesar\b/,c:'n',d:'the family name of the first emperors. It came to mean "the emperor."'},
+ {k:'Claudius',re:/\bClaudius\b/,c:'n',d:'Caligula\'s uncle, laughed at by his own family. The Guard made him emperor in AD 41.'},
+ {k:'Germanicus',re:/\bGermanicus\b/,c:'n',d:'a famous, much-loved general. He was Caligula\'s father and Claudius\'s brother.'},
+ {k:'Augustus',re:/\bAugustus\b/,c:'n',d:'the first emperor (ruled 27 BC to AD 14).'},
+ {k:'Tiberius',re:/\bTiberius\b/,c:'n',d:'the second emperor (ruled AD 14 to 37), just before Caligula.'},
+ {k:'Nero',re:/\bNero\b/,c:'n',d:'emperor from AD 54 to 68, famous for his gigantic palace with its own lake.'},
+ {k:'Commodus',re:/\bCommodus\b/,c:'n',d:'emperor from AD 180 to 192. He loved fighting as a gladiator and was murdered on New Year\'s Eve.'},
+ {k:'Pertinax',re:/\bPertinax\b/,c:'n',d:'a strict old general who was emperor for just 87 days in AD 193.'},
+ {k:'Didius Julianus',re:/\bJulianus\b/,c:'n',d:'a rich senator who bought the throne in AD 193 and lasted 66 days.'},
+ {k:'Septimius Severus',re:/\bSeverus\b/,c:'n',d:'the general who marched on Rome in AD 193, became emperor, and fired the whole Guard.'},
+ {k:'Suetonius',re:/\bSuetonius\b/,c:'s',d:'a Roman writer born about 30 years after Caligula died. His "Lives of the Caesars" is full of gossip, so historians check it carefully.'},
+ {k:'Josephus',re:/\bJosephus\b/,c:'s',d:'a Jewish historian who lived in Rome and wrote the most detailed account of Caligula\'s murder.'},
+ {k:'Cassius Dio',re:/\bCassius Dio\b/,c:'s',d:'a Roman senator and historian who was in Rome in AD 193 and saw these events himself.'},
+ {k:'Historia Augusta',re:/Historia Augusta/,c:'s',d:'a book of emperors\' life stories written about 200 years later. Parts of it are made up, so historians use it carefully.'}];
+let seenG=new Set();
+function glossFor(text,max){const out=[];for(const g of GLOSS){if(out.length>=max)break;if(!g.na&&!seenG.has(g.k)&&g.re.test(text)){seenG.add(g.k);out.push(g)}}return out}
+const glossHTML=gs=>gs.map(g=>`<div><b>${g.k}</b>: ${g.d}</div>`).join('');
+function tapHint(){const n=dlg.choicesShown&&dlg.cs?dlg.cs.length:0;
+  D$.querySelector('.tap').textContent=n?(TOUCH?'Tap an answer to choose it':`Click an answer, or press ${n>2?'1, 2 or 3':'1 or 2'}`):(TOUCH?'tap here to continue ▸':'click, or press Space ▸')}
+/* STRIKE and the ? button only show while you are actually playing */
+function syncUI(){const lv=!!S.steps,cardOn=!$('#card').classList.contains('hide'),dlgOn=!D$.classList.contains('hide');
+  $('#atk').classList.toggle('hide',!lv||cardOn||dlgOn);$('#help').classList.toggle('hide',!lv||cardOn)}
+function runDialog(lines,choices,done){dlg.choicesShown=false;dlg.q=(lines||[]).slice();dlg.choices=choices||null;dlg.done=done||null;D$.classList.remove('hide');syncUI();
   if(!dlg.q.length&&dlg.choices){showLine('','',true);return}
   if(!dlg.q.length){closeDlg();return}
   nextLine()}
+function choose(c){c.fx&&c.fx();const cur=dlg.choices,done=dlg.done;if(c.again)runDialog(c.reply,cur,done);else runDialog(c.reply||[],null,done)}
 function showLine(w,t,withCh){
-  const wEl=D$.querySelector('.who'),tEl=D$.querySelector('.txt'),ch=D$.querySelector('.ch');
+  const wEl=D$.querySelector('.who'),tEl=D$.querySelector('.txt'),ch=D$.querySelector('.ch'),gEl=D$.querySelector('.gloss');
   wEl.textContent=w;wEl.style.color=COLS[w]||'#f3ead7';tEl.textContent=t;tEl.className='txt'+(w?'':' nar');
-  ch.innerHTML='';dlg.btns=[];dlg.choicesShown=!!withCh;
-  D$.querySelector('.tap').classList.toggle('hide',!!withCh);
-  if(withCh){const cs=typeof dlg.choices==='function'?dlg.choices():dlg.choices;cs.forEach((c,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${c.t}`;
-    b.onclick=ev=>{ev.stopPropagation();c.fx&&c.fx();const cur=dlg.choices,done=dlg.done;if(c.again)runDialog(c.reply,cur,done);else runDialog(c.reply||[],null,done)};ch.appendChild(b);dlg.btns.push(b)})}
+  const gs=glossFor(t,2);gEl.innerHTML=gs.length?'<div class="gh">Word help</div>'+glossHTML(gs):'';gEl.classList.toggle('hide',!gs.length);
+  ch.innerHTML='';dlg.btns=[];dlg.cs=[];dlg.choicesShown=!!withCh;dlg.at=now();D$.scrollTop=0;
+  if(withCh){const cs=typeof dlg.choices==='function'?dlg.choices():dlg.choices;dlg.cs=cs;cs.forEach((c,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${c.t}`;
+    /* ignore the second half of a double-click so it can't pick a choice the player hasn't read */
+    b.onclick=ev=>{ev.stopPropagation();if(now()-dlg.at<350)return;choose(c)};ch.appendChild(b);dlg.btns.push(b)})}
+  tapHint();
 }
 function nextLine(){if(dlg.choicesShown)return;
   if(!dlg.q.length){closeDlg();return}
   const[w,t]=dlg.q.shift();showLine(w,t,!dlg.q.length&&!!dlg.choices)}
-function closeDlg(){D$.classList.add('hide');$('#atk').classList.remove('hide');dlg.choicesShown=false;const d=dlg.done;dlg.done=null;d&&d()}
-D$.addEventListener('click',()=>nextLine());
-function showCard(o){const c=$('#card');c.classList.remove('hide');$('#atk').classList.add('hide');
+function closeDlg(){D$.classList.add('hide');dlg.choicesShown=false;S.atkLock=.45;syncUI();const d=dlg.done;dlg.done=null;d&&d()}
+D$.addEventListener('click',()=>{if(now()-dlg.at>220)nextLine()});
+let cardAt=0,cardEsc=null;
+function showCard(o){const c=$('#card');c.classList.remove('hide');cardAt=now();cardEsc=null;
   c.querySelector('.kick').textContent=o.kicker||'';c.querySelector('h1').textContent=o.title||'';
-  c.querySelector('.body').innerHTML=o.html||(o.body||[]).map(p=>`<p>${p}</p>`).join('');
+  let html=o.html||(o.body||[]).map(p=>`<p>${p}</p>`).join('');
+  if(o.gloss){const gs=glossFor(html.replace(/<[^>]+>/g,' '),4);if(gs.length)html+=`<div class="wtk"><div class="gh">Words to know</div>${glossHTML(gs)}</div>`}
+  c.querySelector('.body').innerHTML=html;
   const bt=c.querySelector('.btns');bt.innerHTML='';
-  (o.buttons||[{t:'Continue',fn:()=>{}}]).forEach(b=>{const e=document.createElement('button');e.textContent=b.t;e.onclick=()=>{c.classList.add('hide');$('#atk').classList.remove('hide');b.fn()};bt.appendChild(e)});
-  c.querySelector('.inner').scrollTop=0;
-  setTimeout(()=>bt.firstChild&&bt.firstChild.focus(),50)}
+  (o.buttons||[{t:'Continue',fn:()=>{}}]).forEach(b=>{const e=document.createElement('button');e.textContent=b.t;
+    e.onclick=()=>{if(now()-cardAt<380)return;c.classList.add('hide');S.atkLock=.45;b.fn();syncUI()};bt.appendChild(e);if(b.esc)cardEsc=e});
+  c.querySelector('.inner').scrollTop=0;syncUI();
+  /* focus the first button for keyboard players, without scrolling a long card down to its bottom */
+  setTimeout(()=>{if(bt.firstChild&&!c.classList.contains('hide'))bt.firstChild.focus({preventScroll:true})},50)}
 const paused=()=>!D$.classList.contains('hide')||!$('#card').classList.contains('hide')||!S.steps;
 
 /* ================= STEP ENGINE ================= */
@@ -386,36 +515,40 @@ function mkActor(a){return{x:a.x,y:a.y,k:a.k,n:a.n||'',dir:a.dir||Math.PI/2,walk
 function findActor(n){return S.actors.find(a=>a.n===n)}
 function startLevel(lv){D$.classList.add("hide");dlg.done=null;dlg.choicesShown=false;
   const L=lv===1?L1():L2();
-  buildWorld(lv);
-  S={lv,steps:L.steps,si:-1,purse:L.purse,fama:L.fama,actors:[],followers:[],night:false,gate:false,enemies:[],thieves:[],banner:null,flash:null,flags:{},time:0};
-  P.x=L.start[0];P.y=L.start[1];P.hp=100;P.dir=Math.PI;camYaw=Math.PI;
+  buildWorld(lv);seenG=new Set();
+  S={lv,steps:L.steps,si:-1,purse:L.purse,fama:L.fama,actors:[],followers:[],night:false,gate:false,enemies:[],thieves:[],banner:null,flash:null,flags:{},time:0,fx:[],atkLock:0};
+  P.x=L.start[0];P.y=L.start[1];P.hp=100;P.dir=Math.PI;camYaw=Math.PI;camD=170;
   peds=[];for(let i=0;i<60;i++){const p=freeSpot();peds.push({x:p.x,y:p.y,a:R()*7,v:40,t:R()*3,flee:0,down:0,walk:0,L:{b:TUNICS[Math.floor(R()*TUNICS.length)],hair:['#2a2018','#4a3a28','#6a5a48','#bbb'][Math.floor(R()*4)]}})}
   trail=[{x:P.x,y:P.y}];toasts=[];
-  next();
+  next();syncUI();
 }
 function next(){S.si++;startStep(false)}
 function startStep(restart){
   const st=S.steps[S.si];if(!st){menu();return}
   S.step=st;S.stepDone=false;S.stepStart={x:P.x,y:P.y};
   if('night' in st)S.night=st.night;if('gate' in st)S.gate=st.gate;
-  if(st.place&&!restart){P.x=st.place[0];P.y=st.place[1];trail=[{x:P.x,y:P.y}]}
+  if(st.place&&!restart){P.x=st.place[0];P.y=st.place[1];trail=[{x:P.x,y:P.y}];if(st.face!=null){camYaw=P.dir=st.face;camD=170}}
   if(st.actors)S.actors=st.actors.map(mkActor);
   if(st.add&&!restart)st.add.forEach(a=>S.actors.push(mkActor(a)));
   if(st.clearFollowers){S.followers.forEach(f=>f.follow=false);S.followers=[];if(st.clearFollowers==='remove')S.actors=S.actors.filter(a=>!a.tmp)}
-  if(st.followers&&!restart){trail=[{x:P.x,y:P.y}];st.followers.forEach((f,i)=>{const a=mkActor({x:P.x+(R()-.5)*8,y:P.y+(R()-.5)*8,k:f.k,n:f.n,spd:f.spd||165});a.tmp=1;a.follow=true;S.actors.push(a);S.followers.push(a)})}
+  /* new followers fall in behind you, two abreast, instead of all spawning on top of you */
+  if(st.followers&&!restart){trail=[{x:P.x,y:P.y}];const bx=-Math.cos(camYaw),bz=-Math.sin(camYaw),two=st.followers.length>1;
+    st.followers.forEach((f,i)=>{const row=two?Math.floor(i/2)+1:1,side=two?(i%2?11:-11):0,p=nearFree(P.x+bx*row*26-bz*side,P.y+bz*row*26+bx*side,8);
+      const a=mkActor({x:p.x,y:p.y,k:f.k,n:f.n,spd:f.spd||165,dir:camYaw});a.tmp=1;a.follow=true;S.actors.push(a);S.followers.push(a)})}
   if(st.mission&&!restart)S.banner={t:3.2,text:st.mission};
   if(st.enter&&!restart)st.enter();
   S.enemies=[];S.thieves=[];
   switch(st.type){
-    case 'card':showCard({kicker:st.kicker,title:st.title,body:st.body,html:typeof st.html==='function'?st.html():st.html,buttons:st.buttons||[{t:st.btn||'Continue',fn:next}]});break;
+    case 'card':showCard({kicker:st.kicker,title:st.title,body:st.body,html:typeof st.html==='function'?st.html():st.html,gloss:true,buttons:st.buttons||[{t:st.btn||'Continue',fn:next}]});break;
     case 'dlg':runDialog(st.lines,st.choices,next);break;
     case 'go':if(st.npc&&!findActor(st.npc.n))S.actors.push(mkActor({x:st.x+(st.npc.dx||0),y:st.y+(st.npc.dy||0),k:st.npc.k,n:st.npc.n}));S.timer=st.timer||0;break;
     case 'visits':S.visits=st.pts.map(p=>({...p,done:false}));break;
     case 'search':S.visits=st.pts.map(p=>({...p,done:false}));S.checked=0;break;
     case 'follow':(st.who||[]).forEach(n=>{const a=findActor(n);if(a&&!a.follow){a.follow=true;a.spd=st.spd||a.spd;S.followers.push(a)}});if(!restart)trail=[{x:P.x,y:P.y}];break;
-    case 'escape':st.spawn.forEach(([x,y])=>S.enemies.push({x,y,hp:3,cd:0,dir:0,walk:0,down:false,L:LOOK.german}));break;
-    case 'chase':for(let i=0;i<st.n;i++)S.thieves.push({x:st.cx+(i-1)*60,y:st.cy+((i%2)?40:-30),dir:0,walk:0,caught:false,run:0,phase:R()*3});break;
-    case 'auction':S.auc={first:true,turn:'S',actual:0,rep:0,from:'S',inf:0,lim:14,t:99,warned:false};break;
+    case 'escape':st.spawn.forEach(([x,y])=>S.enemies.push({x,y,hp:3,cd:0,dir:0,walk:0,swing:0,down:false,L:LOOK.german}));break;
+    /* thieves start in the open Forum (one used to spawn inside the Basilica, where it could never move or be reached) */
+    case 'chase':for(let i=0;i<st.n;i++){const p=nearFree(st.cx+(i-1)*90,st.cy+(i%2?0:-12),12);S.thieves.push({x:p.x,y:p.y,dir:0,walk:0,caught:false,run:0,phase:R()*3})}break;
+    case 'auction':S.auc={first:true,turn:'S',actual:0,rep:0,from:'S',inf:0,lim:14,t:99,warned:false,sBid:0,jBid:0};break;
     case 'fx':st.fn();next();break;
   }
 }
@@ -441,17 +574,17 @@ function updateStep(dt){
       for(const v of S.visits)if(!v.done&&near(v)){v.done=true;const all=S.visits.every(q=>q.done);runDialog(v.lines||[],v.choices,()=>{if(all){S.stepDone=true;if(st.after)runDialog(st.after,null,next);else next()}});break}break;
     case 'search':
       for(const v of S.visits)if(!v.done&&near(v)){v.done=true;S.checked++;
-        if(S.checked===3){S.stepDone=true;S.actors.push(mkActor({x:v.x,y:v.y+20,k:st.foundK,n:st.foundN}));runDialog(st.found,null,next)}
+        if(S.checked===3){S.stepDone=true;const p=nearFree(v.x,v.y+20,10);S.actors.push(mkActor({x:p.x,y:p.y,k:st.foundK,n:st.foundN}));runDialog(st.found,null,next)}
         else toast(st.flavor[S.checked-1],'#ffe9b8');break}break;
     case 'follow':{
       const g={x:st.goal[0],y:st.goal[1]},lead=S.followers[0];
       if(near(g,60)&&(!lead||dist(lead,g)<130)){S.stepDone=true;if(st.lines)runDialog(st.lines,st.choices,next);else next()}break}
     case 'escape':{
-      for(const e of S.enemies){if(e.down)continue;e.cd-=dt;
-        const d=dist(e,P),dx=(P.x-e.x)/d,dy=(P.y-e.y)/d;e.dir=Math.atan2(dy,dx);
+      for(const e of S.enemies){e.swing-=dt;if(e.down)continue;e.cd-=dt;
+        const d=Math.max(.001,dist(e,P)),dx=(P.x-e.x)/d,dy=(P.y-e.y)/d;e.dir=Math.atan2(dy,dx);
         if(d>22){moveEnt(e,dx*138*dt,dy*138*dt,11);e.walk+=dt}
-        else if(e.cd<=0){e.cd=.9;P.hp-=12;P.hurtT=0;S.hurtFlash=.25}}
-      if(P.hp<=0){P.hp=0;S.flash={t:1.6,text:'WOUNDED',fn:()=>{P.hp=100;P.x=S.stepStart.x;P.y=S.stepStart.y;startStep(true)}};return}
+        else if(e.cd<=0){e.cd=.9;e.swing=.22;P.hp-=12;P.hurtT=0;S.hurtFlash=.25}}
+      if(P.hp<=0){P.hp=0;S.flash={t:3,text:'WOUNDED',sub:TOUCH?'Try again! Run for the gold beam. Tap STRIKE to push them back.':'Try again! Run for the gold beam. Press Space to push them back.',fn:()=>{P.hp=100;P.x=S.stepStart.x;P.y=S.stepStart.y;startStep(true)}};return}
       if(near({x:st.goal[0],y:st.goal[1]},50)){S.stepDone=true;S.enemies=[];runDialog(st.lines||[],null,next)}break}
     case 'chase':{
       for(const t of S.thieves){if(t.caught)continue;t.phase+=dt;
@@ -460,7 +593,10 @@ function updateStep(dt){
         if(d<330){ax=(t.x-P.x)/d;ay=(t.y-P.y)/d}else{ax=Math.cos(t.phase);ay=Math.sin(t.phase)}
         const cxr=875,cyr=880;if(Math.hypot(t.x-cxr,t.y-cyr)>420){ax=(cxr-t.x);ay=(cyr-t.y);const m=Math.hypot(ax,ay);ax/=m;ay/=m}
         const sp=d<330?(sprint?150:85):50;
-        if(!moveEnt(t,ax*sp*dt,ay*sp*dt,10)){t.phase+=1.3;moveEnt(t,-ay*sp*dt,ax*sp*dt,10)}
+        /* if running straight into a wall, slide along it instead of standing stuck against it */
+        const ox=t.x,oy=t.y;moveEnt(t,ax*sp*dt,ay*sp*dt,10);
+        if(Math.hypot(t.x-ox,t.y-oy)<sp*dt*.4){if(!t.sd)t.sd=R()<.5?1:-1;const bx=t.x,by=t.y;moveEnt(t,-ay*sp*dt*t.sd,ax*sp*dt*t.sd,10);if(Math.hypot(t.x-bx,t.y-by)<sp*dt*.2)t.sd=-t.sd}
+        else t.sd=0;
         t.dir=Math.atan2(ay,ax);t.walk+=dt}
       if(S.thieves.every(t=>t.caught)){S.stepDone=true;runDialog(st.lines,null,next)}break}
     case 'auction':{
@@ -468,40 +604,42 @@ function updateStep(dt){
       if(near(A.turn==='S'?SPOT.S:SPOT.J))aucArrive();break}
   }
 }
-function catchThief(t){t.caught=true;toast('Thief caught! Loot recovered.','#9fe39a');const left=S.thieves.filter(q=>!q.caught).length;if(left)toast(`${left} left`,'#ffe9b8')}
+function spark(x,y,c){S.fx.push({x,y,t:0,c:c||[1,.9,.55]})}
+function catchThief(t){t.caught=true;spark(t.x,t.y,[.6,1,.6]);toast('Thief caught! Loot recovered.','#9fe39a');const left=S.thieves.filter(q=>!q.caught).length;if(left)toast(`${left} left`,'#ffe9b8')}
 function aucArrive(){
   const A=S.auc;A.t=99;A.warned=false;
-  if(A.first){A.first=false;runDialog([['Sulpicianus','You. Runner. Go to the wall and tell Julianus: ten thousand sesterces a man. And remind them I am already inside.']],null,()=>{A.actual=10000;A.from='S';A.turn='J';A.t=A.lim});return}
-  const me=A.turn==='S'?'Sulpicianus':'Julianus',act=A.actual;
-  const ch=[{t:`Tell it straight: ${fmt(act)} a man.`,fx:()=>{A.rep=act}},{t:`Inflate it: say ${fmt(act+2500)} a man.`,fx:()=>{A.rep=act+2500;A.inf++;addFama(-4)}}];
+  if(A.first){A.first=false;runDialog([['Sulpicianus','You. Runner. Go to the wall and tell Julianus: ten thousand sesterces a man. And remind them I am already inside.'],['','"A man" means every single guardsman gets that much. Whoever promises the Guard more money will be the next emperor.']],null,()=>{A.actual=10000;A.sBid=10000;A.from='S';A.turn='J';A.t=A.lim});return}
+  const act=A.actual;
+  const ch=[{t:`Tell the truth: ${fmt(act)} a man.`,fx:()=>{A.rep=act}},{t:`Lie to push the price up: say ${fmt(act+2500)} a man.`,fx:()=>{A.rep=act+2500;A.inf++;addFama(-4)}}];
   const ask=A.turn==='J'?[['','You lean over the wall. Didius Julianus is down there in his senator\'s toga, sweating.'],['Julianus','What is he offering? Quickly!']]:[['Sulpicianus','Well? What does Julianus say?']];
   runDialog(ask,ch,respond);
 }
 function respond(){
   const A=S.auc,rep=A.rep;
   if(A.turn==='J'){
-    if(rep>=20000){A.final=rep+5000;
+    if(rep>=20000){A.final=rep+5000;A.jBid=A.final;
       runDialog([['Julianus',`Then not a little more. ${fmt(A.final)} sesterces a man! At once!`],['Julianus','And think, soldiers. Sulpicianus is Pertinax\'s father-in-law. Make him emperor and he will avenge the man you just killed. I will not ask questions.'],['','He holds up his fingers so the whole wall can count them. The men roar. Someone lowers a ladder.']],null,()=>{addPurse(A.final);RES.l2={final:A.final,inf:A.inf};next()});return}
-    const b=rep+2500;A.actual=b;A.from='J';A.turn='S';
+    const b=rep+2500;A.actual=b;A.jBid=b;A.from='J';A.turn='S';
     runDialog([['Julianus',`Then I give ${fmt(b)}. Tell them! Run!`]],null,()=>{A.t=A.lim});
   }else{
-    if(rep>=20000){A.actual=20000;A.from='S';A.turn='J';
+    if(rep>=20000){A.actual=20000;A.sBid=20000;A.from='S';A.turn='J';
       runDialog([['Sulpicianus','Twenty thousand. That is everything I can raise. Tell them twenty thousand, and that I am family to the throne.']],null,()=>{A.t=A.lim});return}
-    const b=Math.min(20000,rep+2500);A.actual=b;A.from='S';A.turn='J';
+    const b=Math.min(20000,rep+2500);A.actual=b;A.sBid=b;A.from='S';A.turn='J';
     runDialog([['Sulpicianus',`${fmt(b)}, then. Go!`]],null,()=>{A.t=A.lim});
   }
 }
 
 /* ================= COMBAT ================= */
 function attack(){
-  if(paused()||S.flash)return;if(P.cd>0)return;P.cd=.42;P.swing=.22;
+  /* atkLock: a short pause after a dialog or card closes, so the key press that closed it can't also hit a passer-by */
+  if(paused()||S.flash||S.atkLock>0)return;if(P.cd>0)return;P.cd=.42;P.swing=.22;
   const fx=Math.cos(P.dir),fy=Math.sin(P.dir);
   const inArc=e=>{const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);return d<44&&(d<14||(dx*fx+dy*fy)/d>.2)};
-  for(const e of S.enemies)if(!e.down&&inArc(e)){e.hp--;moveEnt(e,fx*26,fy*26,11);e.cd=Math.max(e.cd,.5);if(e.hp<=0){e.down=true;toast('German down','#ffe9b8')}}
+  for(const e of S.enemies)if(!e.down&&inArc(e)){e.hp--;spark(e.x,e.y);moveEnt(e,fx*26,fy*26,11);e.cd=Math.max(e.cd,.5);if(e.hp<=0){e.down=true;toast('German guard knocked down','#ffe9b8')}}
   for(const t of S.thieves)if(!t.caught&&inArc(t))catchThief(t);
   let hitPed=false;
-  for(const p of peds)if(!p.down&&inArc(p)){p.down=1.4;p.flee=0;hitPed=true}
-  if(hitPed){addFama(-2);for(const p of peds)if(!p.down&&dist(p,P)<230)p.flee=3}
+  for(const p of peds)if(!p.down&&inArc(p)){p.down=1.4;p.flee=0;hitPed=true;spark(p.x,p.y,[1,.45,.35])}
+  if(hitPed){addFama(-2);if(!S.flags.hitWarn){S.flags.hitWarn=1;toast('Hitting ordinary Romans hurts your reputation','#ff9a8a')}for(const p of peds)if(!p.down&&dist(p,P)<230)p.flee=3}
 }
 
 /* ================= LEVEL I : AD 41 ================= */
@@ -510,33 +648,34 @@ const D=(lines,choices,o={})=>({type:'dlg',lines,choices,...o});
 const G=(x,y,obj,o={})=>({type:'go',x,y,obj,...o});
 function L1(){return{start:[2150,360],purse:300,fama:60,steps:[
 C('Level I · January, AD 41','The Watchword',[
- 'You are a soldier of the <b>Praetorian Guard</b>: the emperor\'s household troops, several thousand picked men living in a walled camp on the edge of Rome. You are paid better than any legionary, and you serve one man.',
- 'That man is <b>Gaius Caesar</b>, called Caligula. He is twenty-eight years old. He has spent an enormous treasury in a few years, killed senators on a whim, and says he is a god.',
- 'Your tribune is <b>Cassius Chaerea</b>, an old soldier with a high, thin voice. Caesar finds that voice hilarious.'],{btn:'Report for duty'}),
-G(2200,330,'Report to your tribune, Cassius Chaerea, in the camp.',{mission:'The Watchword',actors:[],npc:{k:'chaerea',n:'Chaerea'},lines:[
- ['Chaerea','Soldier. Every day Caesar gives the watchword for the guard posts. He insists on giving it to my cohort himself.'],
- ['Chaerea','Go to the Palatine. Get it from his own mouth. Then carry it to the posts.'],
+ 'You are a soldier of the <b>Praetorian Guard</b>, the emperor\'s own bodyguard: several thousand hand-picked men who live in a walled camp on the edge of Rome. You are paid more than three times as much as an ordinary soldier in the legions, and you serve one man.',
+ 'That man is the emperor <b>Gaius Caesar</b>, nicknamed <b>Caligula</b> ("Little Boot"). He is 28 years old. He has wasted a huge fortune, had senators killed just because he felt like it, and says he is a god.',
+ 'Your commander is the tribune <b>Cassius Chaerea</b>, a tough old soldier with a high, thin voice. Caesar thinks that voice is hilarious.'],{btn:'Report for duty'}),
+G(2200,330,'Report to your commander, the tribune Cassius Chaerea, here in the camp. Walk to the gold beam of light.',{mission:'The Watchword',actors:[],npc:{k:'chaerea',n:'Chaerea'},lines:[
+ ['Chaerea','Soldier. Every day Caesar picks the watchword, the secret password for the guard posts. He insists on giving it to my cohort himself.'],
+ ['Chaerea','Go to the palace on the Palatine Hill. Get the word from his own mouth. Then carry it to the three guard posts.'],
  ['Chaerea','And whatever he says, keep your face still.']]}),
 G(1225,1290,'Go to the palace on the Palatine. Get the watchword from Caesar.',{npc:{k:'caligula',n:'Caesar'},lines:[
  ['Caesar','Ah! One of Chaerea\'s little lambs.'],
  ['Caesar','Today\'s watchword is... "Venus." Say it back to me. Sweetly. The way your tribune would.'],
- ['','He holds out his hand to be kissed, the fingers bent into an obscene gesture. The courtiers laugh. You keep your face still.']]}),
+ ['','Venus is the goddess of love. Caesar picks words like this to make fun of Chaerea\'s high voice, and he wants every guard to hear them.'],
+ ['','He holds out his hand for you to kiss, with the fingers twisted into a rude gesture. The courtiers laugh. You keep your face still.']]}),
 {type:'visits',obj:'Carry the watchword to the three guard posts.',pts:[
  {x:1040,y:1072,k:'guard',n:'Palace gate',lines:[['','"Venus" again? The sentry grins. "Your tribune must love that one."']]},
  {x:875,y:722,k:'guard',n:'Forum post',lines:[['','"Venus." The sentry laughs out loud. "Tell Chaerea we said hello. Sweetly."']]},
- {x:2022,y:340,k:'guard',n:'Camp gate',lines:[['','"Every day it\'s Venus or Priapus," the old sentry says quietly. "Chaerea doesn\'t laugh any more. Have you noticed?"']]}]},
+ {x:2022,y:340,k:'guard',n:'Camp gate',lines:[['','"Every day it\'s Venus, or something worse," the old sentry says quietly. "Chaerea doesn\'t laugh any more. Have you noticed?"']]}]},
 G(2200,330,'Report back to Chaerea.',{lines:[
  ['','You give him the word. He says nothing for a long moment.'],
  ['Chaerea','I served on the Rhine under his father, Germanicus. I was there when the legions mutinied in the year Augustus died. I cut my way out.'],
  ['Chaerea','Thirty years. And his son makes me a joke for the sentries.']]}),
 G(2200,330,'Talk to Chaerea.',{mission:'Caesar\'s New Taxes',lines:[
- ['Chaerea','New orders. Caesar has new taxes: on food sold in the city, on a porter\'s daily wage, on every lawsuit.'],
- ['Chaerea','The tax farmers couldn\'t squeeze hard enough, so now the Guard collects. Centurions. Tribunes. Us.'],
+ ['Chaerea','New orders. Caesar has new taxes: on food sold in the city, on what a porter earns carrying loads all day, on every lawsuit.'],
+ ['Chaerea','The private tax collectors couldn\'t squeeze out enough, so now the Guard collects. Centurions. Tribunes. Us.'],
  ['Chaerea','Four names in the Subura. Bring the money to Caesar.']]}),
-{type:'visits',obj:'Collect Caesar\'s new taxes in the Subura.',pts:[
- {x:1275,y:435,k:'vendor',n:'Bread seller',lines:[['','"A tax on what I sell, inside the city. Bread! What next, a tax on breathing?" She pays. 40 sesterces for Caesar\'s chest.']]},
+{type:'visits',obj:'Collect Caesar\'s new taxes in the Subura, the crowded neighborhood northeast of the Forum.',pts:[
+ {x:1275,y:435,k:'vendor',n:'Bread seller',lines:[['','"A tax on what I sell, inside the city. Bread! What next, a tax on breathing?" She pays. 40 sesterces for Caesar\'s money chest.']]},
  {x:1445,y:295,k:'vendor',n:'Porter',lines:[['','"An eighth of my day\'s pay. I carried twelve loads today." He counts it into your hand.']]},
- {x:1615,y:575,k:'freedman',n:'Litigant',lines:[['','"A fortieth of the sum I\'m suing for, before the case is even heard?" He pays, and spits on the ground beside your boot.']]},
+ {x:1615,y:575,k:'freedman',n:'Man with a lawsuit',lines:[['','"A fortieth of the money I\'m suing for, before the judge even hears the case?" He pays, and spits on the ground beside your boot.']]},
  {x:1445,y:715,k:'vendor',n:'Fig seller',lines:[['','An old woman with four figs and a cracked jar. "I have nothing. Look. Nothing. Take the figs if you want them."']],choices:[
   {t:'Take the jar. Orders are orders.',fx:()=>{addFama(-10);S.flags.fig='took'},reply:[['','She doesn\'t fight you. The street goes quiet as you walk off.']]},
   {t:'Pay her tax out of your own purse.',fx:()=>{addPurse(-20);addFama(8);S.flags.fig='paid'},reply:[['','She stares at you like you\'ve grown a second head.']]},
@@ -544,39 +683,39 @@ G(2200,330,'Talk to Chaerea.',{mission:'Caesar\'s New Taxes',lines:[
 G(1225,1290,'Deliver the money to Caesar in the palace.',{lines:[
  ['','Caesar has had gold coins spread in heaps across the floor. He walks across them barefoot. Then he lies down and rolls in them.'],
  ['Caesar','Pour it out, pour it out. Do you know what I like about money, soldier? It never asks what I\'ve done with it.'],
- ['','(Suetonius tells this coin story. Ancient writers hated Caligula, so treat the details carefully. The new taxes, and the Guard collecting them, he reports as fact.)']]}),
+ ['','Historian\'s note: this coin story comes from Suetonius, who wrote about 80 years later. Many ancient writers hated Caligula, so some stories about him may be exaggerated. But Suetonius reports the new taxes, and the Guard collecting them, as plain fact.']]}),
 G(880,840,'Meet Chaerea in the Forum after dark.',{mission:'The Conspiracy',night:true,actors:[{k:'chaerea',n:'Chaerea',x:860,y:840},{k:'guard',n:'Sabinus',x:905,y:845}],lines:[
  ['Sabinus','Cornelius Sabinus. Tribune, like him. We won\'t waste your time.'],
- ['Chaerea','He has men killed for sport. He emptied the treasury Tiberius left in a matter of years. He makes the Senate crawl.'],
- ['Sabinus','He says he is a god. They say he wants to move the capital to Alexandria. Rome would be a province of his moods.'],
- ['Chaerea','On the last day of the Palatine Games, we end it. We need men in the passage who know which way to point a sword. Are you one?']],
+ ['Chaerea','He has men killed for sport. Tiberius, the emperor before him, left a full treasury, and he spent it all in less than a year. He makes the Senate crawl to him.'],
+ ['Sabinus','He says he is a god. They say he wants to move the capital to Alexandria, in Egypt. Rome would be just another province, at the mercy of his moods.'],
+ ['Chaerea','On the last day of the Palatine Games, we end it. We end him. We need men in the passage who know which way to point a sword. Are you one?']],
  choices:[
   {t:'I\'m with you.',fx:()=>{S.flags.joined=1},reply:[['Chaerea','Good. Then learn the ground. Tonight.']]},
   {t:'This is treason against Caesar.',again:true,reply:[['Chaerea','Treason against a man who mocks the oath you swore. Think about the watchword you carried this morning.'],['Sabinus','Ask him again, Chaerea.'],['Chaerea','Are you with us?']]}]}),
 {type:'visits',obj:'Scout the palace by night.',pts:[
  {x:1120,y:1200,n:'German guard post',lines:[['','Caesar\'s German bodyguard sleeps here: big men from across the Rhine, loyal to him personally. They don\'t care about Rome. They care about Caesar.']]},
  {x:1120,y:1390,n:'The covered passage',lines:[['','The covered passage between the theater and the palace rooms. Narrow. Dim. Easy to block at both ends.']]},
- {x:1040,y:1300,n:'Rehearsal room',lines:[['','Here a troupe of well-born boys brought from Asia will rehearse their song. Caesar will want to stop and watch them.']]}]},
-C('24 January, AD 41','The Last Day of the Games',['The Palatine Games have run for days in a temporary theater inside the palace grounds. Caesar has been watching since morning.','Around midday he decides to leave for a bath and a meal, and to look in on the boys from Asia on the way. Chaerea is already in the passage.'],{night:false,actors:[{k:'caligula',n:'Caesar',x:860,y:1250}],place:[1040,1060],btn:'Take your post'}),
-G(860,1250,'Go to Caesar in the theater.',{mission:'Ludi Palatini',lines:[['Caesar','You. Walk ahead of me. Clear the way to the covered passage.']]}),
-{type:'follow',who:['Caesar'],spd:120,goal:[1120,1340],obj:'Lead Caesar into the covered passage.'},
-C('The Passage','"Hoc Age!"',['In the passage, Chaerea steps up and asks for the watchword. Caesar gives him another joke. Chaerea strikes first, shouting the sacrificer\'s cry: "Hoc age!" ("Do it!"). Sabinus and the others close in.','The ancient writers count about thirty wounds. Within the hour other conspirators kill Caesar\'s wife Caesonia and their baby daughter.','Then the Germans hear what has happened.'],{clearFollowers:true,actors:[],btn:'Run'}),
-{type:'escape',obj:'The German bodyguard is loose! Get out of the palace to the Forum. (Strike to knock them back.)',spawn:[[1312,1210],[1312,1400],[1200,1447],[1290,1290],[800,1440]],goal:[880,840],lines:[
+ {x:1040,y:1300,n:'Rehearsal room',lines:[['','Here a group of boys from noble families, brought all the way from Asia, will practice their song. Caesar will want to stop and watch them.']]}]},
+C('24 January, AD 41','The Last Day of the Games',['The Palatine Games have run for days in a temporary theater inside the palace grounds. Caesar has been watching since morning.','Around midday he decides to leave for a bath and a meal, and to look in on the boys from Asia on the way. Chaerea is already waiting in the covered passage.'],{night:false,actors:[{k:'caligula',n:'Caesar',x:860,y:1250}],place:[1040,1060],face:Math.PI/2,btn:'Take your post'}),
+G(860,1250,'Go to Caesar in the theater.',{mission:'The Palatine Games',lines:[['Caesar','You. Walk ahead of me. Clear the way to the covered passage.']]}),
+{type:'follow',who:['Caesar'],spd:120,goal:[1120,1340],obj:'Lead Caesar into the covered passage. Walk slowly: he is following you.'},
+C('The Passage','"Hoc Age!"',['In the passage, Chaerea steps up and asks for the watchword. Caesar gives him another joke. Chaerea strikes first, shouting the words a priest calls out at an animal sacrifice: "Hoc age!" ("Do it!"). Sabinus and the others close in.','The ancient writers count about thirty wounds. Within the hour, other members of the conspiracy kill Caesar\'s wife Caesonia and their baby daughter.','Then Caesar\'s German bodyguards hear what has happened.'],{clearFollowers:true,actors:[],btn:'Run'}),
+{type:'escape',obj:()=>`Caesar's German bodyguards are loose! Get out of the palace and run to the Forum. (${TOUCH?'Tap STRIKE':'Press Space'} to knock them back.)`,spawn:[[1312,1210],[1312,1400],[1200,1447],[1290,1290],[800,1440]],goal:[880,840],lines:[
  ['','The Germans rampage through the palace and the nearby streets, cutting down anyone close by, including senators who had nothing to do with the plot.'],
  ['','The Senate gathers on the Capitol. Some senators are saying the word nobody has said aloud in seventy years: Republic.']]},
 D([['Gratus','You! Back to the palace. Everyone\'s grabbing what they can before the Senate\'s men arrive. Come on!']],null,{mission:'Behind the Curtain',followers:[{k:'guard',n:'Gratus',spd:175}]}),
 {type:'search',obj:'Search the palace. Something is moving behind a curtain.',pts:[{x:1040,y:1300},{x:1312,y:1210},{x:1312,y:1385},{x:1200,y:1447}],
  flavor:['Just a curtain. Behind it, a smashed lamp.','Empty. Someone already took the silver.'],foundK:'claudius',foundN:'Claudius',found:[
  ['','Two feet stick out under a curtain. You pull it back. A thin, trembling man of fifty drops to his knees.'],
- ['','It\'s Claudius: Caesar\'s uncle, the family embarrassment. He limps, he stammers, and everyone has always laughed at him.'],
+ ['','It\'s Claudius: Caesar\'s uncle, the family embarrassment. He limps, he stutters, and everyone has always laughed at him.'],
  ['Claudius','P-please. I had nothing to do with any of it.'],
  ['Gratus','Nothing to do with it? He\'s Germanicus\'s brother. He\'s a Caesar!'],
  ['Gratus','Hail, Imperator!'],
- ['','The men around you laugh. Then they take it up. A joke turns into a decision.']]},
+ ['','The men around you laugh. Then they start shouting it too. A joke turns into a decision.']]},
 {type:'follow',who:['Claudius'],spd:105,goal:[2200,350],obj:'Get Claudius to the Praetorian camp. He is slow and terrified. Stay close.',clearFollowers:'remove'},
-D([['','The Senate sends two tribunes of the people, Veranius and Brocchus. They tell Claudius he should come and submit to the Senate\'s authority.'],
+D([['','The Senate sends two tribunes of the people, Veranius and Brocchus. They order Claudius to come to the Senate and obey its decision.'],
  ['Claudius','I... I am being held here by force. I c-cannot come.'],
- ['','Everybody notices that the gates are open.'],
+ ['','Everybody can see that the camp gates are wide open. Nobody is holding him. He is safer here, with the soldiers.'],
  ['Centurion','The men want to know what an emperor is worth to them.']],
  [{t:'Fifteen thousand sesterces a man.',fx:()=>{addFama(-4);S.flags.asked=1},reply:[['Claudius','Fifteen thousand. Yes. Done. Swear to me.']]},
   {t:'Nothing. We swear for Rome.',fx:()=>{addFama(4);S.flags.asked=0},reply:[['','Nobody waits for you. Somebody else names a price, and Claudius agrees: fifteen thousand sesterces a man.']]}],
@@ -588,134 +727,185 @@ D([['','The man beside you, counting on his fingers, looks up.'],['','"Why are w
   {t:'For the money. Fifteen thousand is fifteen thousand.',fx:()=>{S.flags.reason='The money'}}]),
 {type:'card',kicker:'Level I complete',title:'A Throne for 15,000',html:()=>{RES.l1={reason:S.flags.reason,fama:S.fama,purse:S.purse,asked:S.flags.asked,fig:S.flags.fig};saveRes();return`
  <p>The Senate held out for a day, then gave in. Claudius ruled for thirteen years, and by most accounts he did not rule badly.</p>
- <p>Suetonius notes that he was the first of the Caesars to secure the soldiers' loyalty with money. Every emperor after him paid the Guard at his accession.</p>
+ <p>Suetonius says Claudius was the first emperor to buy the soldiers' loyalty with money. 15,000 sesterces was about five years of a guardsman's pay. After him, every new emperor paid the Guard a big cash gift when he came to power.</p>
  <p>One of his first acts was to have Cassius Chaerea executed. A man who has killed one emperor is dangerous to the next.</p>
- <table><tr><th>Your purse</th><td>${fmt(S.purse)} HS</td></tr><tr><th>Fama</th><td>${S.fama}</td></tr><tr><th>Why you did it</th><td>${S.flags.reason}</td></tr></table>`},
+ <table><tr><th>Your money</th><td>${fmt(S.purse)} sesterces</td></tr><tr><th>Reputation (fama)</th><td>${S.fama} / 100</td></tr><tr><th>Why you did it</th><td>${S.flags.reason}</td></tr></table>
+ <div class="bq"><b>Think about it:</b> Who really chose the new emperor: the Senate, or the soldiers?</div>`},
  buttons:[{t:'Continue to AD 193',fn:()=>startLevel(2)},{t:'Main menu',fn:menu}]}
 ]}}
 
 /* ================= LEVEL II : AD 193 ================= */
 function L2(){return{start:[1275,500],purse:2000,fama:40,steps:[
 C('Level II · AD 193','The Auction',[
- '152 years later. On New Year\'s Eve, AD 192, the emperor <b>Commodus</b>, who liked to fight as a gladiator in the arena, was strangled in his bath by a wrestler named Narcissus.',
- 'Among the plotters was the Guard\'s own prefect, <b>Laetus</b>. They chose the new emperor: <b>Pertinax</b>, a 66-year-old general, son of a freed slave, famous for discipline.',
- 'You joined the Guard under Commodus. It has been a very good life. The Flavian Amphitheater stands where Nero\'s lake used to be. Rome is richer, and so are you.'],{btn:'Make your rounds'}),
-D([['Flavius','Rounds. Same as always. The shopkeepers know the price.'],['Flavius','Under Commodus nobody asked questions. Let\'s see if anyone\'s started asking.']],null,{mission:'Old Habits',actors:[],followers:[{k:'guard',n:'Flavius',spd:175}]}),
-{type:'visits',obj:'Collect "protection" money from the Subura shops.',pts:[
+ '152 years have passed. On New Year\'s Eve, AD 192, the emperor <b>Commodus</b>, who liked to fight as a gladiator in the arena, was strangled in his bath by a wrestler named Narcissus.',
+ 'One of the plotters was the Guard\'s own commander, the prefect <b>Laetus</b>. They chose the new emperor: <b>Pertinax</b>, a 66-year-old general, the son of a former slave, famous for being strict.',
+ 'You joined the Guard under Commodus. It has been a very good life. The giant Flavian Amphitheater (today we call it the Colosseum) stands where Nero\'s lake used to be. Rome is richer, and so are you.'],{btn:'Make your rounds'}),
+D([['Flavius','Rounds. Same as always. The shopkeepers know the price.'],['Flavius','The shops pay us, and we "protect" them. Under Commodus nobody asked questions. Let\'s see if anyone\'s started asking.']],null,{mission:'Old Habits',actors:[],followers:[{k:'guard',n:'Flavius',spd:175}]}),
+{type:'visits',obj:'Collect "protection" money from the shops in the Subura.',pts:[
  {x:1275,y:575,k:'vendor',n:'Wine seller',lines:[['','"The usual?" He sighs and slides a purse across the counter. "Same as under Commodus."']],choices:[
-  {t:'Take it. (+60 HS)',fx:()=>{addPurse(60);addFama(-5);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]},
+  {t:'Take it. (+60 sesterces)',fx:()=>{addPurse(60);addFama(-5);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]},
  {x:1615,y:295,k:'freedman',n:'Bath-oil seller',lines:[['','"You lot again. I paid two hundred last month. For what? You protect me from you."']],choices:[
-  {t:'Take it. (+80 HS)',fx:()=>{addPurse(80);addFama(-5);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]},
+  {t:'Take it. (+80 sesterces)',fx:()=>{addPurse(80);addFama(-5);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]},
  {x:1785,y:435,k:'vendor',n:'Cobbler',lines:[['','"Haven\'t you heard? The new emperor posted orders. Soldiers aren\'t to rob or strike citizens any more."']],choices:[
-  {t:'Take it anyway. (+50 HS)',fx:()=>{addPurse(50);addFama(-8);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]}]},
+  {t:'Take it anyway. (+50 sesterces)',fx:()=>{addPurse(50);addFama(-8);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]}]},
 G(2200,330,'Return to the camp. A centurion is reading out orders.',{npc:{k:'guard',n:'Centurion'},lines:[
  ['Centurion','New orders from the emperor Pertinax. No striking civilians. No insulting citizens. No carrying axes in the streets.'],
  ['Centurion','Drill resumes. Watches will be kept properly. Discipline, as in the old days.'],
  ['Flavius','The old days. Under Commodus we drilled at the dinner table.']]}),
 G(880,840,'Go to the Forum. Pertinax is holding an auction.',{mission:'Everything Must Go',clearFollowers:'remove',actors:[{k:'auctioneer',n:'Auctioneer',x:880,y:800}],lines:[
  ['Auctioneer','By order of the emperor Pertinax: the property of Commodus is for sale! His gladiator armor! His racing chariots! Silk robes with gold thread!'],
- ['Auctioneer','Even his household slaves. Every sesterce goes to the treasury, and to the Guard\'s donative.'],
+ ['Auctioneer','Even his household slaves. Every coin goes to the treasury, and to the cash bonus the emperor promised the Guard.'],
  ['','A shout from the crowd. Three men grab armfuls of Commodus\'s silks and bolt.']]}),
 {type:'chase',n:3,cx:880,cy:880,obj:'Catch the thieves! Run into them or strike.',lines:[
  ['Auctioneer','Well run, soldier. Everything in Rome has a price. Even an emperor\'s chariots.'],
  ['','You think about that on the walk back to camp.']]},
-{type:'visits',obj:'Back at camp, listen to the men.',mission:'Grumbling',actors:[{k:'chaerea',n:'Laetus',x:2330,y:370}],pts:[
+{type:'visits',obj:'Go back to the camp and listen to what the men are saying.',mission:'Grumbling',actors:[{k:'prefect',n:'Laetus',x:2330,y:370}],pts:[
  {x:2150,y:250,k:'guard',n:'Veteran',lines:[['','"Commodus was generous. This old man pays what he promised, slowly, by selling the furniture, and lectures us while he does it."']]},
- {x:2150,y:390,k:'guard',n:'Young guardsman',lines:[['','"After the plot to put the consul Falco on the throne failed, Pertinax spared the senator. Soldiers were executed, though. On a slave\'s word, they say."']]},
- {x:2380,y:200,k:'guard',n:'Signifer',lines:[['','"An old man who counts every coin. How long before he starts counting us?"']]},
+ {x:2150,y:390,k:'guard',n:'Young guardsman',lines:[['','"Some senators plotted to make the consul Falco emperor instead. Pertinax let Falco live, because he was a senator. But soldiers were executed, just because a slave said they were in on it."']]},
+ {x:2380,y:200,k:'guard',n:'Standard-bearer',lines:[['','"An old man who counts every coin. How long before he starts counting us?"']]},
  {x:2300,y:370,n:'Prefect Laetus',lines:[['Laetus','I say nothing against the emperor. I only notice that he is not grateful to the men who made him.']]}]},
-C('28 March, AD 193','The March on the Palatine',['Two or three hundred guardsmen take up their swords and march out of the camp, straight across the city to the palace. You are with them.','Nobody stops you. The palace staff open the doors.'],{actors:[],place:[2020,340],btn:'March'}),
-{type:'follow',obj:'Lead the column to the palace gate on the Palatine.',mission:'Eighty-Seven Days',followers:[0,1,2,3,4,5,6,7].map(i=>({k:'guard',n:'',spd:180})),goal:[1040,1080],
+C('28 March, AD 193','The March on the Palatine',['Two or three hundred angry guardsmen take up their swords and march out of the camp, straight across the city to the palace. You are with them.','Nobody stops you. The palace staff open the doors.'],{actors:[],place:[2020,340],face:Math.PI,btn:'March'}),
+{type:'follow',obj:'Lead the column of guardsmen to the palace gate on the Palatine. They will follow you.',mission:'Eighty-Seven Days',followers:[0,1,2,3,4,5,6,7].map(i=>({k:'guard',n:'',spd:180})),goal:[1040,1080],
  enter:()=>{S.actors.push(mkActor({x:1040,y:1135,k:'pertinax',n:'Pertinax'}))},lines:[
  ['','Pertinax does not run. He walks out to meet you in his toga and starts to speak, calm, like a general talking down a mutiny.'],
  ['Pertinax','Soldiers. I have paid what I promised. I have kept my word. Is this how you keep yours?'],
  ['','Some of the men lower their swords. Some stare at the floor.']],
  choices:[{t:'Lower your sword.',fx:()=>{addFama(3);S.flags.lowered=1},reply:[['','You do. It doesn\'t matter. A Tungrian soldier named Tausius steps forward and throws his spear.']]},
   {t:'Hold steady.',fx:()=>{addFama(-3);S.flags.lowered=0},reply:[['','You hold. So does Tausius, a Tungrian, until he steps forward and throws his spear.']]}]},
-D([['','Pertinax covers his head with his toga and calls on Jupiter. The rest is quick.'],['','They cut off his head and carry it back to the camp on a spear. He reigned eighty-seven days.'],['','Then the fear hits. Someone shouts: back to the camp, shut the gates!']],null,{enter:()=>{const p=findActor('Pertinax');if(p)S.actors=S.actors.filter(a=>a!==p)}}),
+D([['','Pertinax covers his head with his toga and calls on Jupiter. The rest is quick.'],['','They cut off his head and carry it back to the camp on a spear. He had been emperor for just eighty-seven days.'],['','Then the fear hits. Someone shouts: back to the camp, shut the gates!']],null,{enter:()=>{const p=findActor('Pertinax');if(p)S.actors=S.actors.filter(a=>a!==p)}}),
 G(2220,350,'Run back to the camp before the city turns on you!',{timer:60,late:'The streets are filling with angry crowds!'}),
 C('Inside the Camp','The Wall',[
- 'Inside the camp is <b>Sulpicianus</b>, Pertinax\'s father-in-law and prefect of the city. Pertinax had sent him to calm the men. Now he wants to be emperor himself.',
- 'Outside, at the foot of the wall, a rich senator named <b>Didius Julianus</b> has come running. He wants it too.',
- 'The gates are shut. The Guard has something to sell. You are the runner.'],{gate:true,clearFollowers:'remove',mission:'The Wall',actors:[{k:'senator',n:'Sulpicianus',x:2345,y:345},{k:'guard',n:'',x:2090,y:200},{k:'guard',n:'',x:2140,y:195},{k:'guard',n:'',x:2200,y:195}],btn:'Start the bidding'}),
+ 'Inside the camp is <b>Sulpicianus</b>, Pertinax\'s father-in-law and the city prefect, the official in charge of keeping order in Rome. Pertinax had sent him to calm the men. Now he wants to be emperor himself.',
+ 'Outside, at the foot of the wall, a rich senator named <b>Didius Julianus</b> has come running. He wants the throne too.',
+ 'The gates are shut. The Guard has something to sell: the Roman Empire. Each man will promise a cash gift to every single guardsman. You are the runner who carries each offer to the other man. The highest bid wins.'],{gate:true,clearFollowers:'remove',mission:'The Wall',actors:[{k:'senator',n:'Sulpicianus',x:2345,y:345},{k:'guard',n:'',x:2090,y:200},{k:'guard',n:'',x:2140,y:195},{k:'guard',n:'',x:2200,y:195}],btn:'Start the bidding'}),
 {type:'auction',obj:''},
 {type:'card',kicker:'Level II complete',title:'The Empire Sold',html:()=>{const f=(RES.l2&&RES.l2.final)||25000,inf=(RES.l2&&RES.l2.inf)||0;RES.l2={...RES.l2,fama:S.fama,purse:S.purse,lowered:S.flags.lowered,ext:S.flags.ext||0};saveRes();return`
- <p>The gates opened for Didius Julianus. ${f===25000?'The price was 25,000 sesterces a man, exactly what Cassius Dio, a senator in Rome that day, recorded.':`You pushed the price to ${fmt(f)} sesterces a man. History records 25,000: Cassius Dio, a senator in Rome that day, wrote it down.`}</p>
- <p>The people of Rome cursed Julianus in the streets and threw stones at him. In the provinces, Septimius Severus marched his legions on Rome. The Senate turned on Julianus, and he was killed in the palace after sixty-six days.</p>
- <p>Severus summoned the Praetorians to meet him without weapons. His troops surrounded them, stripped them of their uniforms, and dismissed every one, banned from coming within a hundred miles of Rome.</p>
- <table><tr><th>Your purse</th><td>${fmt(S.purse)} HS</td></tr><tr><th>Fama</th><td>${S.fama}</td></tr><tr><th>Times you inflated a bid</th><td>${inf}</td></tr></table>`},
+ <p>The gates opened for Didius Julianus. ${f===25000?'The price was 25,000 sesterces a man, exactly what Cassius Dio, a senator in Rome that day, recorded.':`You pushed the price to ${fmt(f)} sesterces a man. History records 25,000: Cassius Dio, a senator in Rome that day, wrote it down.`} An ordinary soldier in the legions earned about 1,200 sesterces a year, so 25,000 was more than twenty years' pay.</p>
+ <p>The people of Rome cursed Julianus in the streets and threw stones at him. In the provinces, the general Septimius Severus marched his legions on Rome. The Senate turned on Julianus, and he was killed in the palace after sixty-six days.</p>
+ <p>Severus ordered the Praetorians to meet him without weapons. His troops surrounded them, stripped off their uniforms, and threw every one of them out of the Guard. They were banned from coming within a hundred miles of Rome.</p>
+ <table><tr><th>Your money</th><td>${fmt(S.purse)} sesterces</td></tr><tr><th>Reputation (fama)</th><td>${S.fama} / 100</td></tr><tr><th>Times you lied about a bid</th><td>${inf}</td></tr></table>
+ <div class="bq"><b>Think about it:</b> Was this an election, a sale, or something else? Who lost out?</div>`},
  buttons:[{t:'Compare the two sales',fn:compare},{t:'Main menu',fn:menu}]}
 ]}}
 
 /* ================= MENUS ================= */
-function compare(){S.steps=null;const a=RES.l1||{},b=RES.l2||{};
+function compare(){S.steps=null;D$.classList.add('hide');dlg.done=null;dlg.choicesShown=false;const a=RES.l1||{},b=RES.l2||{};
  showCard({kicker:'Debrief',title:'Two Sales of One Empire',html:`
  <table><tr><th></th><th>AD 41</th><th>AD 193</th></tr>
  <tr><th>Emperor removed</th><td>Caligula, killed by Guard officers in a palace passage</td><td>Pertinax, killed by guardsmen at the palace door</td></tr>
- <tr><th>Case for it</th><td>A cruel ruler; fear of civil war if the Republic returned</td><td>He was strict and paid slowly</td></tr>
- <tr><th>Price per man</th><td>15,000 HS</td><td>${fmt(b.final||25000)} HS</td></tr>
+ <tr><th>Their excuse</th><td>A cruel ruler; fear of civil war if the Republic came back</td><td>He was strict and paid slowly</td></tr>
+ <tr><th>Price per soldier</th><td>15,000 sesterces</td><td>${fmt(b.final||25000)} sesterces</td></tr>
  <tr><th>Buyer</th><td>Claudius, found behind a curtain</td><td>Didius Julianus, highest bidder at the wall</td></tr>
- <tr><th>What came next</th><td>Chaerea executed; 13 years of Claudius</td><td>Julianus dead in 66 days; the Guard dismissed</td></tr>
+ <tr><th>What came next</th><td>Chaerea executed; 13 years of Claudius</td><td>Julianus dead in 66 days; the whole Guard thrown out</td></tr>
  <tr><th>Your reason (41)</th><td colspan="2">${a.reason||'Not played yet'}</td></tr>
- <tr><th>Your fama</th><td>${a.fama??'–'}</td><td>${b.fama??'–'}</td></tr></table>
- <ol><li>In 41 the Guard could say it was ending a tyranny and preventing chaos. Does that make the 15,000 different from the 25,000 of 193, or is a sale a sale?</li>
- <li>Claudius executed Chaerea. Severus dismissed the whole Guard. Why would a new emperor fear the men who made him?</li>
+ <tr><th>Your reputation</th><td>${a.fama??'–'}</td><td>${b.fama??'–'}</td></tr></table>
+ <h2>Discuss</h2>
+ <ol><li>In 41 the Guard could say it was getting rid of a cruel tyrant and preventing chaos. Does that make the 15,000 different from the 25,000 of 193, or is a sale a sale?</li>
+ <li>Claudius executed Chaerea. Severus threw out the whole Guard. Why would a new emperor fear the men who made him?</li>
  <li>Between 41 and 193, who really held the power to make an emperor: the Senate, the people, or the soldiers? Use evidence from both levels.</li></ol>
- <p class="small"><b>What's real:</b> the events, names, dates, taxes, sums and the auction at the wall. Your character, Flavius, and the exact dialogue are invented. Gratus is named by Josephus as the soldier who found Claudius. Sources: Suetonius, <i>Gaius</i> and <i>Claudius</i>; Josephus, <i>Jewish Antiquities</i> 19; Cassius Dio, book 74 (73); the <i>Historia Augusta</i> lives of Pertinax and Didius Julianus, which are late and often unreliable.</p>`,
- buttons:[{t:'Main menu',fn:menu}]})}
-function menu(){S.steps=null;
+ <p class="small"><b>What's real:</b> the events, names, dates, taxes, money amounts and the auction at the wall all come from ancient writers. Your character, Flavius, and the exact words people say are made up. Gratus is named by Josephus as the soldier who found Claudius. Sources: Suetonius, <i>Gaius</i> and <i>Claudius</i>; Josephus, <i>Jewish Antiquities</i> 19; Cassius Dio, book 74 (73); the <i>Historia Augusta</i> lives of Pertinax and Didius Julianus, which were written much later and are often unreliable.</p>`,
+ buttons:[{t:'Main menu',fn:menu,esc:true}]})}
+function menu(){S.steps=null;D$.classList.add('hide');dlg.done=null;dlg.choicesShown=false;
  showCard({kicker:'A game of the Praetorian Guard',title:'Praetorian: Selling Rome',html:`
- <p>Twice, the emperor's own bodyguard killed an emperor and sold the throne. Play both.</p>
- <p><b>Level I, AD 41.</b> Caligula's guard: from carrying watchwords to the murder in the passage, and a throne for Claudius.<br><b>Level II, AD 193.</b> The Guard after Commodus: from shaking down shopkeepers to auctioning the Empire from the camp wall.</p>
- <p class="small">On a phone: drag the left side to walk, drag the right side to turn the camera, tap STRIKE to fight. On a computer: WASD to walk, drag the mouse or press Q/E to turn, Space to strike. Follow the gold beams and the arrow. Hitting citizens costs fama.</p>`,
- buttons:[{t:'Level I · AD 41',fn:()=>startLevel(1)},{t:'Level II · AD 193',fn:()=>startLevel(2)},...(RES.l1||RES.l2?[{t:'Compare the two sales',fn:compare}]:[])]})}
+ <p>Twice, the emperor's own bodyguards killed an emperor and then sold the throne. You will be there both times.</p>
+ <div class="bq"><b>The big question:</b> Who really chose Rome's emperors: the Senate, the people, or the soldiers? Play both levels, then decide.</div>
+ <p><b>Level I, AD 41.</b> You guard the cruel emperor Caligula: from carrying secret passwords to a murder in a palace hallway, and a throne for Claudius.<br><b>Level II, AD 193.</b> The Guard after Commodus: from shaking down shopkeepers to auctioning off the whole Empire from the camp wall.</p>
+ <p class="small">New here? Start with <b>How to play</b>. Each level takes about 10 to 15 minutes.</p>`,
+ buttons:[{t:'Level I · AD 41'+(RES.l1?'  ✓':''),fn:()=>startLevel(1)},{t:'Level II · AD 193'+(RES.l2?'  ✓':''),fn:()=>startLevel(2)},{t:'How to play',fn:()=>howTo(menu)},{t:'Roman words & people',fn:()=>glossary(menu)},...(RES.l1||RES.l2?[{t:'Compare the two sales',fn:compare}]:[])]})}
+function ctrlHTML(){return TOUCH?`<ul>
+ <li><b>Walk:</b> put your thumb on the left half of the screen and drag.</li>
+ <li><b>Look around:</b> drag on the right half of the screen.</li>
+ <li><b>Strike:</b> tap the round STRIKE button.</li>
+ <li><b>Talk / continue:</b> tap the text box. Tap a numbered answer to choose it.</li>
+ <li><b>Pause, help and Roman words:</b> the <kbd>?</kbd> button at the top of the screen.</li></ul>`:`<ul>
+ <li><b>Walk:</b> <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, or <kbd>↑</kbd> <kbd>↓</kbd></li>
+ <li><b>Turn:</b> <kbd>←</kbd> <kbd>→</kbd> or <kbd>Q</kbd> <kbd>E</kbd>, or drag with the mouse</li>
+ <li><b>Strike:</b> <kbd>Space</kbd></li>
+ <li><b>Talk / continue:</b> <kbd>Space</kbd>, <kbd>Enter</kbd>, or click the text box</li>
+ <li><b>Choose an answer:</b> click it, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></li>
+ <li><b>Pause, help and Roman words:</b> <kbd>Esc</kbd> or the <kbd>?</kbd> button</li></ul>`}
+function howTo(back){showCard({kicker:'Help',title:'How to Play',html:`
+ <h2>Finding your way</h2>
+ <p>Your goal is always written at the top of the screen. Walk to the tall <b>gold beam of light</b>. The gold arrow points the way and counts the paces, and the map in the corner shows each goal as a gold dot. A <b>red</b> marker means someone to chase.</p>
+ <h2>Controls</h2>${ctrlHTML()}
+ <h2>Your numbers</h2>
+ <ul><li><b>Sesterces</b> are Roman coins: your money.</li>
+ <li><b>Reputation</b> (in Latin, <i>fama</i>) is what ordinary Romans think of you. Bullying or hitting them lowers it. Being fair raises it.</li>
+ <li><b>Health</b> only matters when someone attacks you. It refills when you are safe.</li></ul>
+ <h2>Reading help</h2>
+ <p>When a word might be new, a blue <b>Word help</b> box explains it. All of them are collected in <b>Roman words &amp; people</b>.</p>
+ <p>Your choices change your money, your reputation and some details of the story, but not what really happened. The big events are history.</p>`,
+ buttons:[{t:'Back',fn:back,esc:true}]})}
+function glossary(back){const az=(a,b)=>a.k.replace(/\W/g,'').localeCompare(b.k.replace(/\W/g,''));
+ const sec=(c,h)=>`<h2>${h}</h2><dl>${GLOSS.filter(g=>g.c===c).sort(az).map(g=>`<dt>${g.k}</dt><dd>${g.d}</dd>`).join('')}</dl>`;
+ showCard({kicker:'Reference',title:'Roman Words & People',html:sec('w','Words')+sec('p','Places')+sec('n','People')+sec('s','Ancient writers: where the story comes from'),buttons:[{t:'Back',fn:back,esc:true}]})}
+function pauseMenu(){if(!S.steps||!$('#card').classList.contains('hide'))return;const o=objText();
+ showCard({kicker:`Level ${S.lv===1?'I · AD 41':'II · AD 193'}`,title:'Paused',html:`${o?`<div class="bq"><b>Your goal right now:</b> ${o}</div>`:''}<h2>Controls</h2>${ctrlHTML()}`,
+  buttons:[{t:'Resume',fn:()=>{},esc:true},{t:'How to play',fn:()=>howTo(pauseMenu)},{t:'Roman words & people',fn:()=>glossary(pauseMenu)},{t:'Restart this level',fn:()=>startLevel(S.lv)},{t:'Main menu',fn:menu}]})}
 
 /* ================= INPUT ================= */
 const keys={};
-let camYaw=Math.PI,camDragT=9,VPm=null,CAM=[0,0,0];
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
-  if(!$('#dlg').classList.contains('hide')){
-    if(dlg.choicesShown){const n=parseInt(e.key);if(n>=1&&n<=dlg.btns.length)dlg.btns[n-1].click()}
-    else if(e.key===' '||e.key==='Enter'||e.key.toLowerCase()==='e'){e.preventDefault();nextLine()}
+let camYaw=Math.PI,camDragT=9,VPm=null,CAM=[0,0,0],camD=170,spaceUI=false,joyUsed=false;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;
+  if((k.length===1&&'wasdqe'.includes(k))||k.startsWith('arrow'))setTouch(false);
+  if(!$('#card').classList.contains('hide')){
+    /* cards: Space/Enter press the focused button, or the only button; Esc = Back/Resume; held keys never skip a card */
+    const bs=[...$('#card .btns').children],onBtn=bs.includes(document.activeElement);
+    if(e.repeat){if(onBtn&&(k===' '||k==='enter'))e.preventDefault();return}
+    if(k==='escape'){if(cardEsc){e.preventDefault();cardEsc.click()}return}
+    if(k===' '||k==='enter'){spaceUI=k===' ';if(!onBtn){e.preventDefault();if(bs.length===1)bs[0].click();else if(bs[0])bs[0].focus({preventScroll:true})}}
     return}
-  if(e.key===' '){e.preventDefault();attack()}});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+  if(!D$.classList.contains('hide')){
+    /* dialog: one line per key press. Auto-repeat from a held key used to skip whole conversations. */
+    if(e.repeat){e.preventDefault();return}
+    if(k==='escape'||k==='h'){e.preventDefault();pauseMenu();return}
+    if(dlg.choicesShown){const n=parseInt(e.key);if(n>=1&&n<=dlg.cs.length)choose(dlg.cs[n-1])}
+    else if(k===' '||k==='enter'||k==='e'){e.preventDefault();spaceUI=k===' ';if(k==='e')keys.e=0;nextLine()}
+    return}
+  if(k==='escape'||k==='h'||k==='p'){if(S.steps){e.preventDefault();pauseMenu()}return}
+  if(k===' '){e.preventDefault();if(e.repeat&&spaceUI)return;spaceUI=false;attack()}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k===' ')spaceUI=false});
+/* if the window loses focus mid-keypress, don't leave the player walking on their own */
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mdown=false});
 const joy={id:null,ox:0,oy:0,x:0,y:0},look={id:null,lx:0};
-cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
+cv.addEventListener('touchstart',e=>{setTouch(true);for(const t of e.changedTouches){
   if(joy.id===null&&t.clientX<VW*.5){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;joy.x=0;joy.y=0}
   else if(look.id===null){look.id=t.identifier;look.lx=t.clientX}}e.preventDefault()},{passive:false});
 cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){
-  if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const m=Math.hypot(dx,dy);if(m>50){dx*=50/m;dy*=50/m}joy.x=dx/50;joy.y=dy/50}
+  if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const m=Math.hypot(dx,dy);if(m>20)joyUsed=true;if(m>50){dx*=50/m;dy*=50/m}joy.x=dx/50;joy.y=dy/50}
   if(t.identifier===look.id){camYaw+=(t.clientX-look.lx)*.009;look.lx=t.clientX;camDragT=0}}e.preventDefault()},{passive:false});
 const jend=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0}if(t.identifier===look.id)look.id=null}};
 cv.addEventListener('touchend',jend);cv.addEventListener('touchcancel',jend);
 let mdown=false;cv.addEventListener('mousedown',()=>{mdown=true});addEventListener('mouseup',()=>{mdown=false});
 addEventListener('mousemove',e=>{if(mdown){camYaw+=e.movementX*.007;camDragT=0}});
-$('#atk').addEventListener('touchstart',e=>{e.preventDefault();attack()},{passive:false});
+$('#atk').addEventListener('touchstart',e=>{e.preventDefault();setTouch(true);attack()},{passive:false});
 $('#atk').addEventListener('mousedown',e=>{e.stopPropagation();attack()});
+$('#help').addEventListener('click',e=>{e.stopPropagation();pauseMenu()});
 
 /* ================= UPDATE ================= */
-const ZONES=[['Capitolium',LM.capitol],['Forum Romanum',LM.forum],['Palatium',LM.palace],['Circus Maximus',LM.circus],['Castra Praetoria',[2030,140,460,400]],['Amphitheatrum Flavium',LM.colos],['Subura',[1100,250,700,500]],['Campus Martius',[90,0,700,600]]];
-let zoneName='',zoneT=0;
+const ZONES=[['Capitolium',LM.capitol,'Capitoline Hill: temple of Jupiter'],['Forum Romanum',LM.forum,'The Roman Forum: the main square'],['Palatium',LM.palace,'Palatine Hill: the emperor\'s palace'],['Circus Maximus',LM.circus,'The great chariot-racing track'],['Castra Praetoria',[2030,140,460,400],'Camp of the Praetorian Guard'],['Amphitheatrum Flavium',LM.colos,'The Colosseum'],['Subura',[1100,250,700,500],'A crowded neighborhood of shops and apartments'],['Campus Martius',[90,0,700,600],'The Field of Mars']];
+let zoneName='',zoneSub='',zoneT=0;
 function update(dt){
   for(const t of toasts)t.life-=dt;toasts=toasts.filter(t=>t.life>0);
+  for(const f of S.fx)f.t+=dt;S.fx=S.fx.filter(f=>f.t<.3);
   if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
   if(S.hurtFlash)S.hurtFlash-=dt;zoneT-=dt;
   if(S.flash){S.flash.t-=dt;if(S.flash.t<=0){const f=S.flash.fn;S.flash=null;f&&f()}return}
   if(paused())return;
-  S.time+=dt;camDragT+=dt;
-  if(keys['q'])camYaw-=2*dt;if(keys['e'])camYaw+=2*dt;
-  let ix=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joy.x;
+  S.time+=dt;camDragT+=dt;S.atkLock-=dt;
+  /* ←/→ (like Q/E) turn the camera; ↑/↓ and W/S walk; A/D step sideways */
+  if(keys['q']||keys['arrowleft'])camYaw-=2*dt;if(keys['e']||keys['arrowright'])camYaw+=2*dt;
+  let ix=(keys['d']?1:0)-(keys['a']?1:0)+joy.x;
   let iy=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0)+joy.y;
   const m=Math.hypot(ix,iy);
   if(m>.12){if(m>1){ix/=m;iy/=m}
     const c=Math.cos(camYaw),s=Math.sin(camYaw),dx=-s*ix+c*(-iy),dz=c*ix+s*(-iy);
     moveEnt(P,dx*180*dt,dz*180*dt,11);P.dir=Math.atan2(dz,dx);P.walk+=dt*Math.min(1,m);
     if(-iy>.3&&camDragT>1.2&&look.id===null&&!mdown)camYaw+=angDiff(P.dir,camYaw)*Math.min(1,1.3*dt*(-iy));
-    const l=trail[trail.length-1];if(Math.hypot(P.x-l.x,P.y-l.y)>16){trail.push({x:P.x,y:P.y});if(trail.length>600)trail.shift()}}
+    const l=trail[trail.length-1];if(Math.hypot(P.x-l.x,P.y-l.y)>16){trail.push({x:P.x,y:P.y});if(trail.length>600){trail.shift();S.followers.forEach(f=>f.ti=Math.max(0,f.ti-1))}}}
   P.cd-=dt;P.swing-=dt;P.hurtT+=dt;if(P.hurtT>3)P.hp=Math.min(100,P.hp+6*dt);
   const z=ZONES.find(([n,r])=>(n!=='Amphitheatrum Flavium'||LV===2)&&P.x>r[0]&&P.x<r[0]+r[2]&&P.y>r[1]&&P.y<r[1]+r[3]);
-  const zn=z?z[0]:'';if(zn&&zn!==zoneName){zoneT=3}zoneName=zn;
+  const zn=z?z[0]:'';if(zn&&zn!==zoneName){zoneT=3.5;zoneSub=z[2]}zoneName=zn;
   for(const p of peds){
     if(p.down>0){p.down-=dt;if(p.down<=0)p.flee=3;continue}
     p.t-=dt;let sp=p.v;
@@ -723,6 +913,8 @@ function update(dt){
     else if(p.t<=0){p.t=1+R()*3;p.a=R()*7;p.v=R()<.25?0:38+R()*18}
     if(sp>0){if(moveEnt(p,Math.cos(p.a)*sp*dt,Math.sin(p.a)*sp*dt,10)<2){p.a=R()*7;p.t=.6}p.walk+=dt*sp/50}
   }
+  /* the people you walk up to turn to face you */
+  for(const a of S.actors)if(!a.follow&&dist(a,P)<110)a.dir+=angDiff(Math.atan2(P.y-a.y,P.x-a.x),a.dir)*Math.min(1,dt*6);
   S.followers.forEach((f,i)=>{
     const lead=i===0?P:S.followers[i-1];
     if(dist(f,lead)<(i===0?38:30))return;
@@ -739,7 +931,8 @@ function update(dt){
 /* ================= RENDER ================= */
 function project(x,y,z){if(!VPm)return null;const m=VPm;const w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<=1)return null;
   return{x:((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)/2*VW,y:(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)/2*VH}}
-let menuT=0;
+let menuT=0,FDT=.016;
+const TORCH=[[858,692],[1092,692],[642,830],[1108,830],[995,1088],[1085,1088],[2040,292],[2040,388],[560,962],[300,982]];
 function render(){
   cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,VW,VH);
   if(!gl)return;
@@ -748,29 +941,44 @@ function render(){
   gl.viewport(0,0,gcv.width,gcv.height);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   let eye,ctr;
   if(S.steps){
-    const fx=Math.cos(camYaw),fz=Math.sin(camYaw);let d=170,h=100;
-    for(let t=.12;t<=1.001;t+=.04){const x=P.x-fx*d*t,z=P.y-fz*d*t;if(blocked(x,z,5)){d=Math.max(30,d*(t-.06));h=100+(170-d)*.3;break}}
+    /* over-the-shoulder camera: it only pulls in when something tall enough to hide you is in the way, and eases back out instead of jumping */
+    const fx=Math.cos(camYaw),fz=Math.sin(camYaw);let want=170;
+    for(let t=.12;t<=1.001;t+=.04){if(camBlocked(P.x-fx*170*t,P.y-fz*170*t,5,20+80*t)){want=Math.max(30,170*(t-.06));break}}
+    camD=want<camD?want:camD+(want-camD)*Math.min(1,FDT*2.2);
+    const d=camD,h=100+(170-d)*.3;
     eye=[P.x-fx*d,h,P.y-fz*d];ctr=[P.x+fx*45,26,P.y+fz*45];
-  }else{menuT+=.0016;eye=[1150+Math.cos(menuT)*900,420,980+Math.sin(menuT)*700];ctr=[1150,0,980]}
+  }else{menuT+=FDT*(REDUCED?.025:.1);eye=[1150+Math.cos(menuT)*900,420,980+Math.sin(menuT)*700];ctr=[1150,0,980]}
   CAM=eye;
   const V=M4.look(eye,ctr,[0,1,0]),Pm=M4.persp(1.05,VW/VH,3,S.steps?2400:4000);VPm=M4.mul(Pm,V);
   gl.uniformMatrix4fv(U.uVP,false,VPm);gl.uniform3fv(U.uCam,eye);
   const Ld=nrm([-.45,1,-.35]);gl.uniform3fv(U.uL,Ld);
-  gl.uniform3fv(U.uLC,night?[.22,.26,.42]:[.62,.56,.44]);gl.uniform3fv(U.uAmb,night?[.14,.15,.25]:[.66,.64,.66]);
+  gl.uniform3fv(U.uLC,night?[.22,.26,.42]:[.58,.53,.43]);gl.uniform3fv(U.uAmb,night?[.14,.15,.25]:[.66,.64,.66]);
   gl.uniform3fv(U.uFogC,sky);gl.uniform2fv(U.uFog,night?[120,760]:(S.steps?[600,2200]:[900,3600]));
   gl.uniform3fv(U.uPL,[P.x,40,P.y]);gl.uniform3fv(U.uPLC,night?[1.1,.75,.42]:[0,0,0]);
+  gl.uniform3fv(U.uSkyT,night?[.012,.02,.06]:[.44,.62,.86]);gl.uniform1f(U.uWin,0);gl.uniform1f(U.uAO,0);
   const I=M4.id();
-  drawMesh(WM.ground,I,W1,{tex:TEX.ground});drawMesh(WM.walls,I,W1,{tex:TEX.wall});drawMesh(WM.stone,I,W1);drawMesh(WM.roofs,I,W1);
+  /* sky dome, stars and countryside go down first without depth, so everything else draws over them */
+  gl.depthMask(false);
+  drawMesh(G3.mSph,chain(M4.T(eye[0],eye[1],eye[2]),M4.S(1500,1500,1500)),W1,{emis:2});
+  if(night)drawMesh(G3.mStars,M4.T(eye[0],eye[1],eye[2]),W1,{emis:3});
+  drawMesh(WM.land,I,W1);
+  gl.depthMask(true);
+  drawMesh(WM.ground,I,W1,{tex:TEX.ground});
+  gl.uniform1f(U.uAO,1);gl.uniform1f(U.uWin,night?1:0);drawMesh(WM.walls,I,W1,{tex:TEX.wall});gl.uniform1f(U.uWin,0);
+  drawMesh(WM.stone,I,W1);drawMesh(WM.roofs,I,W1);
   if(LV===2)drawMesh(WM.colos,I,W1,{tex:TEX.arch});
   if(S.gate)drawMesh(G3.mCube,chain(M4.T(2060,30,340),M4.S(18,60,80)),col('#5a3a1e'));
+  if(night)for(const[x,z]of TORCH)drawMesh(G3.mCube,chain(M4.T(x,15,z),M4.S(3,30,3)),col('#3a2a1c'));
+  gl.uniform1f(U.uAO,0);
   BLOBS=[];const labels=[];
   const fxv=Math.cos(camYaw),fzv=Math.sin(camYaw);
   const vis=(x,z)=>{const dx=x-eye[0],dz=z-eye[2];const d=Math.hypot(dx,dz);return d<(night?700:900)&&(dx*fxv+dz*fzv>-40||d<120||!S.steps)};
-  for(const p of peds)if(vis(p.x,p.y))drawPerson3(p,p.x,p.y,p.a,p.L,p.walk,p.down>0,0,false);
+  /* passers-by right in front of the lens are skipped so they can't blot out the view */
+  for(const p of peds)if(vis(p.x,p.y)&&(!S.steps||Math.hypot(p.x-eye[0],p.y-eye[2])>60))drawPerson3(p,p.x,p.y,p.a,p.L,p.walk,p.down>0,0,false);
   if(S.steps){
-    for(const a of S.actors)if(vis(a.x,a.y)){const L=LOOK[a.k]||LOOK.vendor;drawPerson3(a,a.x,a.y,a.dir,L,a.walk,false,0,!!L.helm);if(a.n&&!a.tmp)labels.push([a.x,a.y,a.n])}
-    if(S.visits&&S.step.type==='visits')for(const v of S.visits)if(v.k&&vis(v.x,v.y)){const L=LOOK[v.k];drawPerson3(v,v.x,v.y+4,-Math.PI/2,L,0,false,0,!!L.helm);labels.push([v.x,v.y,v.n,v.done])}
-    for(const e of S.enemies)if(vis(e.x,e.y))drawPerson3(e,e.x,e.y,e.dir,e.L,e.walk,e.down,0,false);
+    for(const a of S.actors)if(vis(a.x,a.y)){const L=LOOK[a.k]||LOOK.vendor;drawPerson3(a,a.x,a.y,a.dir,L,a.walk,false,0,!!L.helm);if(a.n)labels.push([a.x,a.y,a.n])}
+    if(S.visits&&S.step.type==='visits')for(const v of S.visits)if(v.k&&vis(v.x,v.y)){const L=LOOK[v.k],near=Math.hypot(P.x-v.x,P.y-v.y)<110;drawPerson3(v,v.x,v.y+4,near?Math.atan2(P.y-v.y-4,P.x-v.x):-Math.PI/2,L,0,false,0,!!L.helm);labels.push([v.x,v.y,v.n,v.done])}
+    for(const e of S.enemies)if(vis(e.x,e.y))drawPerson3(e,e.x,e.y,e.dir,e.L,e.walk,e.down,Math.max(0,e.swing),!e.down);
     for(const t of S.thieves)if(!t.caught&&vis(t.x,t.y))drawPerson3(t,t.x,t.y,t.dir,LOOK.thief,t.walk,false,0,false);
     if(S.step&&S.step.type==='auction'){drawPerson3(null,2110,118,Math.PI/2,LOOK.julianus,0,false,0,false);labels.push([2110,118,'Julianus'])}
     drawPerson3(P,P.x,P.y,P.dir,LOOK.player,P.walk,false,P.swing,true);
@@ -778,64 +986,111 @@ function render(){
   // transparent pass
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   for(const[x,z]of BLOBS)drawMesh(G3.mCyl,chain(M4.T(x,.6,z),M4.S(11,.6,11)),[0,0,0],{a:.28});
-  const tg=S.steps?targets():[],pulse=(Math.sin((S.time||0)*4)+1)/2;
+  const tm=S.time||0;
+  /* night: flickering torches with a pool of warm light around each */
+  if(night)for(const[x,z]of TORCH){const fl=1+Math.sin(tm*13+x)*.12+Math.sin(tm*7.3+z)*.08;
+    for(const[r,a]of[[46,.05],[32,.06],[19,.08]])drawMesh(G3.mCyl,chain(M4.T(x,.8,z),M4.S(r*fl,.5,r*fl)),[1,.62,.28],{emis:3,a});
+    drawMesh(G3.mSph,chain(M4.T(x,35,z),M4.S(6*fl,6*fl,6*fl)),[1,.55,.2],{emis:3,a:.2});
+    drawMesh(G3.mCone,chain(M4.T(x,35.5,z),M4.S(3.4,10*fl,3.4)),[1,.8,.38],{emis:3,a:.95})}
+  /* hit flashes */
+  for(const f of S.fx||[]){const k=f.t/.3,r=5+k*22;drawMesh(G3.mSph,chain(M4.T(f.x,24,f.y),M4.S(r,r,r)),f.c,{emis:3,a:.7*(1-k)})}
+  const tg=S.steps?targets():[],pulse=(Math.sin(tm*4)+1)/2;
   for(const t of tg){
     if(t.red){drawMesh(G3.mCone,chain(M4.T(t.x,56+pulse*4,t.y),M4.Rz(Math.PI),M4.S(5,10,5)),[1,.25,.15],{emis:1,a:.95});continue}
     drawMesh(G3.mCyl,chain(M4.T(t.x,260,t.y),M4.S(9,520,9)),[1,.82,.25],{emis:1,a:.22});
     drawMesh(G3.mCyl,chain(M4.T(t.x,1.2,t.y),M4.S(24+pulse*8,1,24+pulse*8)),[1,.82,.25],{emis:1,a:.45});
     drawMesh(G3.mCone,chain(M4.T(t.x,62+pulse*8,t.y),M4.Rz(Math.PI),M4.S(7,13,7)),[1,.85,.3],{emis:1,a:.95});
   }
+  /* a pale marker over whoever you are leading, so you can see if they have fallen behind */
+  if(S.steps&&S.step&&S.step.type==='follow'&&S.followers[0]){const f=S.followers[0];drawMesh(G3.mCone,chain(M4.T(f.x,58+pulse*4,f.y),M4.Rz(Math.PI),M4.S(4.5,9,4.5)),[.7,.88,1],{emis:1,a:.9})}
   gl.depthMask(true);gl.disable(gl.BLEND);
   if(!S.steps)return;
-  if(night){}
   if(S.hurtFlash>0){cx.fillStyle=`rgba(160,0,0,${S.hurtFlash})`;cx.fillRect(0,0,VW,VH)}
+  cx.font='600 13px Cinzel,serif';
   for(const[x,z,n,done]of labels){const d=Math.hypot(x-P.x,z-P.y);if(d>420)continue;const p=project(x,50,z);if(!p)continue;
-    cx.font='600 12px Cinzel,serif';const w=cx.measureText(n).width+10;cx.fillStyle='rgba(20,12,9,.72)';cx.fillRect(p.x-w/2,p.y-16,w,16);cx.fillStyle=done?'#a89a80':'#ffe9b8';cx.textAlign='center';cx.fillText(n,p.x,p.y-4)}
+    const w=cx.measureText(n).width+12,lx=clamp(p.x,w/2+4,VW-w/2-4);cx.fillStyle='rgba(20,12,9,.75)';cx.fillRect(lx-w/2,p.y-18,w,18);cx.fillStyle=done?'#a89a80':'#ffe9b8';cx.textAlign='center';cx.fillText(n,lx,p.y-5)}
   drawHUD(tg);
   if(joy.id!==null){cx.strokeStyle='rgba(255,230,180,.5)';cx.lineWidth=2;cx.beginPath();cx.arc(joy.ox,joy.oy,50,0,7);cx.stroke();cx.fillStyle='rgba(255,230,180,.45)';cx.beginPath();cx.arc(joy.ox+joy.x*50,joy.oy+joy.y*50,20,0,7);cx.fill()}
+  /* first-time touch hint: where to drag */
+  else if(joyHint()&&!paused()){const jx=Math.min(110,VW*.18),jy=VH-Math.min(120,VH*.28);cx.globalAlpha=.6+.25*Math.sin(tm*3);
+    cx.strokeStyle='rgba(255,230,180,.8)';cx.lineWidth=2;cx.beginPath();cx.arc(jx,jy,44,0,7);cx.stroke();cx.fillStyle='rgba(255,230,180,.4)';cx.beginPath();cx.arc(jx,jy,18,0,7);cx.fill();
+    cx.font='600 15px Alegreya,serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,12,9,.85)';
+    for(const[t,x,y]of[['drag here to walk',jx,jy+66],['‹  drag here to look around  ›',VW*.72,VH*.5]]){cx.strokeText(t,x,y);cx.fillStyle='#fff1d0';cx.fillText(t,x,y)}cx.globalAlpha=1}
 }
+/* first-time touch hint: shown until the player has used the on-screen stick, but never on top of a mission banner */
+const joyHint=()=>TOUCH&&!joyUsed&&joy.id===null&&!S.banner;
+function objText(){const st=S.step;if(!st)return'';let obj=typeof st.obj==='function'?st.obj():(st.obj||'');
+  if(st.type==='visits')obj+=` (${S.visits.filter(v=>v.done).length}/${S.visits.length})`;
+  if(st.type==='chase')obj+=` (${S.thieves.filter(t=>!t.caught).length} left)`;
+  if(st.type==='auction'){const A=S.auc;obj=A.first?'Go to Sulpicianus at the camp headquarters.':(A.turn==='J'?'Climb to the north wall: tell Julianus what Sulpicianus offered.':'Run back to Sulpicianus: tell him what Julianus offered.')}
+  return obj}
+/* tells you when the person you are leading has fallen behind */
+function followLag(){const st=S.step;if(!st||st.type!=='follow'||S.stepDone)return'';const f=S.followers[0];if(!f)return'';
+  const g={x:st.goal[0],y:st.goal[1]},who=f.n||'your men';
+  if(Math.hypot(P.x-g.x,P.y-g.y)<60&&dist(f,g)>=130)return`Wait here for ${who} to catch up.`;
+  if(dist(f,P)>170)return`${who[0].toUpperCase()+who.slice(1)} ${f.n?'is':'are'} falling behind. Slow down!`;return''}
 function drawHUD(tg){
-  const pad=12;
-  cx.fillStyle='rgba(20,12,9,.72)';cx.fillRect(pad,pad,150,62);
-  cx.fillStyle='#ffe08a';cx.font='800 18px Cinzel,serif';cx.textAlign='left';cx.fillText('HS '+fmt(S.purse),pad+8,pad+22);
-  cx.font='600 10px Cinzel,serif';cx.fillStyle='#e5d6b6';cx.fillText('FAMA',pad+8,pad+38);cx.fillText('HEALTH',pad+8,pad+53);
-  cx.fillStyle='#3a2a1e';cx.fillRect(pad+58,pad+31,82,8);cx.fillRect(pad+58,pad+46,82,8);
-  cx.fillStyle='#6fbf5a';cx.fillRect(pad+58,pad+31,82*S.fama/100,8);cx.fillStyle='#d23a2a';cx.fillRect(pad+58,pad+46,82*P.hp/100,8);
-  const mw=mini.width,mh=mini.height,mx=VW-mw-pad,my=pad,ms=.06;
-  cx.globalAlpha=.9;cx.drawImage(mini,mx,my);cx.globalAlpha=1;cx.strokeStyle='#b8862f';cx.lineWidth=2;cx.strokeRect(mx,my,mw,mh);
-  for(const t of tg){cx.fillStyle=t.red?'#ff5a40':'#ffcd3c';cx.beginPath();cx.arc(mx+t.x*ms,my+t.y*ms,3.2,0,7);cx.fill()}
-  cx.save();cx.translate(mx+P.x*ms,my+P.y*ms);cx.rotate(camYaw);cx.fillStyle='rgba(255,255,255,.25)';cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,22,-.5,.5);cx.fill();
+  const pad=12,st=S.step,A=S.auc,pz=paused(),pw=190,ph=72;
+  /* money, reputation and health */
+  cx.fillStyle='rgba(20,12,9,.8)';cx.fillRect(pad,pad,pw,ph);cx.strokeStyle='rgba(184,134,47,.6)';cx.lineWidth=1;cx.strokeRect(pad+.5,pad+.5,pw-1,ph-1);
+  cx.fillStyle='#e2b23c';cx.beginPath();cx.arc(pad+16,pad+17,7,0,7);cx.fill();cx.strokeStyle='#8a6a1c';cx.lineWidth=1.5;cx.stroke();
+  cx.textAlign='left';cx.fillStyle='#ffe08a';cx.font='800 17px Cinzel,serif';const ps=fmt(S.purse);cx.fillText(ps,pad+29,pad+23);
+  const psw=cx.measureText(ps).width;cx.font='600 13px Alegreya,serif';cx.fillStyle='#e5d6b6';cx.fillText('sesterces',pad+35+psw,pad+23);
+  cx.font='600 10px Cinzel,serif';cx.fillStyle='#e5d6b6';cx.fillText('REPUTATION',pad+8,pad+45);cx.fillText('HEALTH',pad+8,pad+62);
+  const bx=pad+90,bw=pw-90-32;
+  cx.fillStyle='#3a2a1e';cx.fillRect(bx,pad+37,bw,9);cx.fillRect(bx,pad+54,bw,9);
+  cx.fillStyle='#6fbf5a';cx.fillRect(bx,pad+37,bw*S.fama/100,9);cx.fillStyle='#d23a2a';cx.fillRect(bx,pad+54,bw*P.hp/100,9);
+  cx.font='600 13px Alegreya,serif';cx.fillStyle='#fff1d0';cx.textAlign='right';cx.fillText(S.fama,pad+pw-7,pad+46);cx.fillText(Math.ceil(P.hp),pad+pw-7,pad+63);
+  /* minimap (sized to the screen) */
+  const mmW=Math.round(clamp(Math.min(VW*.3,VH*.25*WW/WH),100,180)),mmH=Math.round(mmW*WH/WW),ms=mmW/WW,mx=VW-mmW-pad,my=pad;
+  cx.globalAlpha=.92;cx.drawImage(mini,mx,my,mmW,mmH);cx.globalAlpha=1;cx.strokeStyle='#b8862f';cx.lineWidth=2;cx.strokeRect(mx,my,mmW,mmH);
+  for(const t of tg){cx.fillStyle=t.red?'#ff5a40':'#ffcd3c';cx.strokeStyle='#2a1a0c';cx.lineWidth=1;cx.beginPath();cx.arc(mx+t.x*ms,my+t.y*ms,3.6,0,7);cx.fill();cx.stroke()}
+  if(st&&st.type==='follow'&&S.followers[0]){const f=S.followers[0];cx.fillStyle='#bfe3f5';cx.beginPath();cx.arc(mx+f.x*ms,my+f.y*ms,3,0,7);cx.fill()}
+  const cr=22*mmW/156;cx.save();cx.translate(mx+P.x*ms,my+P.y*ms);cx.rotate(camYaw);cx.fillStyle='rgba(255,255,255,.25)';cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,cr,-.5,.5);cx.fill();
   cx.rotate(P.dir-camYaw);cx.fillStyle='#fff';cx.strokeStyle='#a3262a';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(6,0);cx.lineTo(-4,-4);cx.lineTo(-4,4);cx.closePath();cx.fill();cx.stroke();cx.restore();
-  const st=S.step;let obj=st&&st.obj||'';
-  if(st&&st.type==='visits')obj+=` (${S.visits.filter(v=>v.done).length}/${S.visits.length})`;
-  if(st&&st.type==='chase')obj+=` (${S.thieves.filter(t=>!t.caught).length} left)`;
-  if(st&&st.type==='auction'){const A=S.auc;obj=A.first?'Go to Sulpicianus at the headquarters.':(A.turn==='J'?`Climb to the wall: report Sulpicianus's bid to Julianus.`:`Run to Sulpicianus: report Julianus's bid.`);if(A.t<99)obj+=`  ⏳ ${Math.max(0,Math.ceil(A.t))}`}
-  if(st&&st.type==='go'&&S.timer>0)obj+=`  ⏳ ${Math.ceil(S.timer)}`;
-  let y0=Math.max(pad+70,mh+pad+10);
-  if(obj&&!paused()){cx.font='600 15px Alegreya,serif';const lines=wrap(obj,Math.min(560,VW-24));
-    const w=Math.max(...lines.map(l=>cx.measureText(l).width))+20;cx.fillStyle='rgba(20,12,9,.78)';cx.fillRect(VW/2-w/2,y0,w,lines.length*19+10);
-    cx.fillStyle='#ffe9b8';cx.textAlign='center';lines.forEach((l,i)=>cx.fillText(l,VW/2,y0+19+i*19));y0+=lines.length*19+18}
-  if(tg.length&&!paused()){let best=null,bd=1e9;for(const t of tg){const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;best=t}}
-    if(bd>70){const rel=angDiff(Math.atan2(best.y-P.y,best.x-P.x),camYaw);cx.save();cx.translate(VW/2,y0+22);cx.rotate(rel);
-      cx.fillStyle=best.red?'#ff5a40':'#ffcd3c';cx.strokeStyle='#2a1a0c';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,-18);cx.lineTo(12,10);cx.lineTo(0,4);cx.lineTo(-12,10);cx.closePath();cx.fill();cx.stroke();cx.restore();
-      cx.font='600 12px Cinzel,serif';cx.fillStyle='#ffe9b8';cx.textAlign='center';cx.fillText(Math.round(bd/20)+' paces',VW/2,y0+48)}}
-  if(zoneT>0&&zoneName){cx.globalAlpha=Math.min(1,zoneT);cx.textAlign='right';cx.font=`800 ${Math.min(26,VW/16)}px Cinzel,serif`;cx.lineWidth=4;cx.strokeStyle='rgba(20,12,9,.85)';
-    const zy=VH-Math.max(130,VH*.2);cx.strokeText(zoneName,VW-18,zy);cx.fillStyle='#f6e2b0';cx.fillText(zoneName,VW-18,zy);cx.globalAlpha=1}
+  /* objective: top centre between the panels when there is room, otherwise under them */
+  const lw=pad+pw+8+44+10,rw=mmW+pad+10,mid=VW-lw-rw,top=mid>=280;
+  const ow=top?Math.min(560,mid):Math.min(560,VW-24),ocx=top?lw+mid/2:VW/2;
+  let y0=top?pad:Math.max(pad+ph,my+mmH)+10;
+  if(!pz){let obj=objText();
+    if(st&&st.type==='go'&&S.timer>0)obj+=`  ⏳ ${Math.ceil(S.timer)}`;
+    if(st&&st.type==='auction'&&A&&A.t<99)obj+=`  ⏳ ${Math.max(0,Math.ceil(A.t))}`;
+    cx.font='600 16px Alegreya,serif';const lines=obj?wrap(obj,ow):[],lag=followLag(),warn=lag?wrap(lag,ow):[],all=lines.concat(warn);
+    if(all.length){const w=Math.max(...all.map(l=>cx.measureText(l).width))+24,h=all.length*20+12;
+      cx.fillStyle='rgba(20,12,9,.8)';cx.fillRect(ocx-w/2,y0,w,h);cx.strokeStyle='rgba(184,134,47,.55)';cx.lineWidth=1;cx.strokeRect(ocx-w/2+.5,y0+.5,w-1,h-1);
+      cx.textAlign='center';all.forEach((l,i)=>{cx.fillStyle=i<lines.length?'#ffe9b8':'#a8dcf5';cx.fillText(l,ocx,y0+21+i*20)});y0+=h+6}
+    if(tg.length){let best=null,bd=1e9;for(const t of tg){const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;best=t}}
+      if(bd>70){const rel=angDiff(Math.atan2(best.y-P.y,best.x-P.x),camYaw);cx.save();cx.translate(ocx,y0+22);cx.rotate(rel);
+        cx.fillStyle=best.red?'#ff5a40':'#ffcd3c';cx.strokeStyle='#2a1a0c';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,-18);cx.lineTo(12,10);cx.lineTo(0,4);cx.lineTo(-12,10);cx.closePath();cx.fill();cx.stroke();cx.restore();
+        const pt=Math.round(bd/20)+' paces';cx.font='600 13px Cinzel,serif';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,12,9,.85)';cx.strokeText(pt,ocx,y0+50);cx.fillStyle='#ffe9b8';cx.fillText(pt,ocx,y0+50)}
+      y0+=58}
+    /* the auction's running offers, so nobody has to remember the numbers */
+    if(st&&st.type==='auction'&&A){const bw2=200,bx2=top?pad:VW/2-bw2/2,by2=top?pad+ph+8:y0;
+      cx.fillStyle='rgba(20,12,9,.82)';cx.fillRect(bx2,by2,bw2,76);cx.strokeStyle='rgba(184,134,47,.6)';cx.strokeRect(bx2+.5,by2+.5,bw2-1,75);
+      cx.textAlign='left';cx.font='600 10px Cinzel,serif';cx.fillStyle='#d8a84a';cx.fillText('OFFERS PER GUARDSMAN',bx2+9,by2+16);
+      cx.font='600 15px Alegreya,serif';cx.fillStyle='#b8e0ff';cx.fillText('Sulpicianus (inside)',bx2+9,by2+39);cx.fillStyle='#ffe08a';cx.fillText('Julianus (at the wall)',bx2+9,by2+62);
+      cx.textAlign='right';cx.fillStyle='#fff1d0';cx.fillText(A.sBid?fmt(A.sBid):'–',bx2+bw2-9,by2+39);cx.fillText(A.jBid?fmt(A.jBid):'–',bx2+bw2-9,by2+62);if(!top)y0+=84}}
+  /* district name, with what it is in plain English */
+  if(zoneT>0&&zoneName&&!pz&&!joyHint()&&!(S.banner&&VH<500)){cx.globalAlpha=Math.min(1,zoneT);cx.textAlign='right';const zs=Math.round(Math.min(26,VW/16));cx.font=`800 ${zs}px Cinzel,serif`;cx.lineWidth=4;cx.strokeStyle='rgba(20,12,9,.85)';
+    const zy=(TOUCH?VH-120:VH-Math.max(84,VH*.12))-Math.round(zs*.9);cx.strokeText(zoneName,VW-18,zy);cx.fillStyle='#f6e2b0';cx.fillText(zoneName,VW-18,zy);
+    if(zoneSub){cx.font=`italic 600 ${Math.max(14,Math.round(zs*.62))}px Alegreya,serif`;cx.lineWidth=3;cx.strokeText(zoneSub,VW-18,zy+zs*.9);cx.fillStyle='#fff1d0';cx.fillText(zoneSub,VW-18,zy+zs*.9)}cx.globalAlpha=1}
   cx.textAlign='center';cx.font='800 16px Cinzel,serif';
   toasts.slice(-4).forEach((t,i)=>{cx.globalAlpha=Math.min(1,t.life);cx.fillStyle='rgba(0,0,0,.55)';const w=cx.measureText(t.t).width+16;cx.fillRect(VW/2-w/2,VH*.62+i*26-17,w,24);cx.fillStyle=t.c;cx.fillText(t.t,VW/2,VH*.62+i*26);cx.globalAlpha=1});
-  if(S.banner){const a=Math.min(1,S.banner.t,3.2-S.banner.t+.3);cx.globalAlpha=Math.max(0,a);cx.fillStyle='rgba(20,12,9,.6)';cx.fillRect(0,VH*.36,VW,86);
-    cx.fillStyle='#d8a84a';cx.font='600 13px Cinzel,serif';cx.fillText('MISSION',VW/2,VH*.36+26);
-    cx.fillStyle='#fff1d0';cx.font=`800 ${Math.min(36,VW/14)}px Cinzel,serif`;cx.fillText(S.banner.text,VW/2,VH*.36+66);cx.globalAlpha=1}
-  if(S.flash){cx.fillStyle='rgba(60,0,0,.55)';cx.fillRect(0,0,VW,VH);cx.fillStyle='#ff5a40';cx.font=`800 ${Math.min(64,VW/7)}px Cinzel,serif`;cx.fillText(S.flash.text,VW/2,VH/2)}
+  if(S.banner){const a=Math.min(1,S.banner.t,3.2-S.banner.t+.3),big=VH>=500,bh=big?86:60,by=big?Math.max(VH*.36,y0+8):y0+4;cx.globalAlpha=Math.max(0,a);cx.fillStyle='rgba(20,12,9,.62)';cx.fillRect(0,by,VW,bh);
+    cx.fillStyle='#d8a84a';cx.font='600 13px Cinzel,serif';cx.fillText('NEW MISSION',VW/2,by+(big?26:20));
+    cx.fillStyle='#fff1d0';cx.font=`800 ${Math.round(Math.min(big?36:28,VW/14))}px Cinzel,serif`;cx.fillText(S.banner.text,VW/2,by+(big?66:50));cx.globalAlpha=1}
+  if(S.flash){cx.fillStyle='rgba(60,0,0,.6)';cx.fillRect(0,0,VW,VH);cx.textAlign='center';cx.fillStyle='#ff5a40';cx.font=`800 ${Math.round(Math.min(64,VW/7))}px Cinzel,serif`;cx.fillText(S.flash.text,VW/2,VH/2);
+    if(S.flash.sub){cx.font='600 18px Alegreya,serif';cx.fillStyle='#fff1d0';wrap(S.flash.sub,Math.min(520,VW-40)).forEach((l,i)=>cx.fillText(l,VW/2,VH/2+42+i*24))}}
 }
 function wrap(t,w){const out=[];let line='';for(const word of t.split(' ')){const tr=line?line+' '+word:word;if(cx.measureText(tr).width>w-20&&line){out.push(line);line=word}else line=tr}out.push(line);return out}
 
 /* ================= LOOP ================= */
 let last=performance.now();
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(S.steps)update(dt);try{render()}catch(err){console.error(err)}requestAnimationFrame(loop)}
-if(!gl){showCard({kicker:'Sorry',title:'3D not available',body:['This browser could not start WebGL, which the 3D city needs. Try Chrome, Safari or Edge with hardware acceleration on.'],buttons:[]})}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;FDT=dt;if(S.steps)update(dt);try{render()}catch(err){console.error(err)}requestAnimationFrame(loop)}
+tapHint();
+if(!gl){showCard({kicker:'Sorry',title:'3D not available',body:['This browser could not start WebGL, which the 3D city needs. Try Chrome, Safari or Edge with hardware acceleration turned on.'],buttons:[]})}
 else{glInit();buildWorld(1);menu();requestAnimationFrame(loop)}
-window.__G={S:()=>S,P,startLevel,next,nextLine,targets,cam:()=>camYaw};
+window.__G={S:()=>S,P,startLevel,next,nextLine,targets,cam:()=>camYaw,setCam:a=>{camYaw=a}};
 }
 </script>
 </body>
