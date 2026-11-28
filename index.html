@@ -1126,7 +1126,8 @@ function render(){
   if(night)for(const[x,z]of TORCH)drawMesh(G3.mCube,chain(M4.T(x,15,z),M4.S(3,30,3)),col('#3a2a1c'));
   gl.uniform1f(U.uAO,0);
   BLOBS=[];const labels=[],emotes=[],tm=S.time||0,bare=S.steps&&(P.drawn>0||P.swing>0);
-  const fxv=Math.cos(camYaw),fzv=Math.sin(camYaw);
+  /* cull people behind where the camera actually looks */
+  const vl=Math.hypot(ctr[0]-eye[0],ctr[2]-eye[2])||1,fxv=(ctr[0]-eye[0])/vl,fzv=(ctr[2]-eye[2])/vl;
   const vis=(x,z)=>{const dx=x-eye[0],dz=z-eye[2];const d=Math.hypot(dx,dz);return d<(night?700:900)&&(dx*fxv+dz*fzv>-40||d<120||!S.steps)};
   /* passers-by right in front of the lens are skipped so they can't blot out the view */
   for(const p of peds)if(vis(p.x,p.y)&&(!S.steps||Math.hypot(p.x-eye[0],p.y-eye[2])>60)){const nv=S.steps&&p.nerv>.3&&!(p.flee>0)&&!(p.down>0);
