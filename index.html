@@ -97,7 +97,7 @@ function buildWorld(lv){
   const reserved=[LM.capitol,LM.forum,LM.palace,LM.circus,[1990,120,500,440]];
   if(lv===2)reserved.push(LM.colos);
   for(let i=0;i<15;i++)for(let j=0;j<14;j++){
-    const x=110+170*i,y=40+140*j,w=120,h=90;
+    const x=120+170*i,y=49+140*j,w=100,h=72;
     if(x+w>WW-20||y+h>WH-20)continue;
     if(reserved.some(q=>ov(x-25,y-25,w+50,h+50,q)))continue;
     const q=r(); if(q<.06){piazzas.push({x,y,w,h});continue}
@@ -289,7 +289,7 @@ function makeTextures(){
   g.fillStyle='rgba(120,100,70,.5)';for(const yy of[46,88])g.fillRect(0,yy,128,4);
   TEX.arch=mkTex(c,true);
 }
-const LAND='#a4a46c',SHX=.27,SHZ=.21;/* countryside colour; sun-shadow length per unit of height (the sun is to the north-west) */
+const LAND='#a4a46c',SHX=.2,SHZ=.16;/* countryside colour; sun-shadow length per unit of height (the sun is to the north-west) */
 function makeGround(lv){
   const N=2048,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.scale(N/WW,N/WH);
   g.fillStyle='#cdbb94';g.fillRect(0,0,WW,WH);
@@ -338,7 +338,7 @@ function build3D(lv){
   const walls=[],stone=[],roofs=[],colos=[],grd=[],land=[];
   const r=rng(77),plaster=['#e2c79c','#d9b98a','#e8d3ab','#cfa877','#e4cfa6','#d6a978','#ead9b8'];
   for(const b of solids){
-    if(b.k==='insula'){const h=b.h3||(b.h3=88+Math.floor(r()*80));box(walls,b.x,b.y,b.w,b.h,h,plaster[Math.floor(r()*plaster.length)],0,r()*40);
+    if(b.k==='insula'){const h=b.h3||(b.h3=150+Math.floor(r()*110));box(walls,b.x,b.y,b.w,b.h,h,plaster[Math.floor(r()*plaster.length)],0,r()*40);
       hipRoof(roofs,b.x-4,b.y-4,b.w+8,b.h+8,h,20+r()*6,b.roof);
       if(r()<.5)box(stone,b.x+10,b.y+b.h,b.w-20,5,3,'#6b4a2e',44);if(r()<.4)box(stone,b.x+14,b.y-6,b.w-28,6,22,'#8a5a3a',0);}
     else if(b.k==='temple'||b.k==='basilica'){
@@ -637,7 +637,7 @@ function startLevel(lv){D$.classList.add("hide");dlg.done=null;dlg.choicesShown=
   const L=lv===1?L1():L2();
   buildWorld(lv);seenG=new Set();
   S={lv,steps:L.steps,si:-1,purse:L.purse,fama:L.fama,actors:[],followers:[],night:false,gate:false,enemies:[],thieves:[],banner:null,flash:null,flags:{},time:0,fx:[],atkLock:0,costume:'toga'};
-  P.x=L.start[0];P.y=L.start[1];P.hp=100;P.dir=Math.PI;camYaw=Math.PI;camD=170;P.drawn=P.sheath=P.swing=0;P.gl=-1;TAILS=null;
+  P.x=L.start[0];P.y=L.start[1];P.hp=100;P.dir=Math.PI;camYaw=Math.PI;camD=CAMD;P.drawn=P.sheath=P.swing=0;P.gl=-1;TAILS=null;
   peds=[];for(let i=0;i<60;i++){const p=freeSpot();peds.push({x:p.x,y:p.y,a:R()*7,v:40,t:R()*3,flee:0,down:0,walk:0,L:{b:TUNICS[Math.floor(R()*TUNICS.length)],hair:['#2a2018','#4a3a28','#6a5a48','#bbb'][Math.floor(R()*4)]}})}
   trail=[{x:P.x,y:P.y}];toasts=[];
   next();syncUI();
@@ -647,7 +647,7 @@ function startStep(restart){
   const st=S.steps[S.si];if(!st){menu();return}
   S.step=st;S.stepDone=false;S.stepStart={x:P.x,y:P.y};
   if('night' in st)S.night=st.night;if('gate' in st)S.gate=st.gate;
-  if(st.place&&!restart){P.x=st.place[0];P.y=st.place[1];trail=[{x:P.x,y:P.y}];if(st.face!=null){camYaw=P.dir=st.face;camD=170}}
+  if(st.place&&!restart){P.x=st.place[0];P.y=st.place[1];trail=[{x:P.x,y:P.y}];if(st.face!=null){camYaw=P.dir=st.face;camD=CAMD}}
   if(st.costume)setCostume(st.costume);
   if(st.actors)S.actors=st.actors.map(mkActor);
   if(st.add&&!restart)st.add.forEach(a=>S.actors.push(mkActor(a)));
@@ -971,7 +971,8 @@ function pauseMenu(){if(!S.steps||!$('#card').classList.contains('hide'))return;
 
 /* ================= INPUT ================= */
 const keys={};
-let camYaw=Math.PI,camDragT=9,VPm=null,CAM=[0,0,0],camD=170,spaceUI=false,joyUsed=false;
+const CAMD=110,CAMH=52;/* street-level camera: about 1.3 m behind and just above head height */
+let camYaw=Math.PI,camDragT=9,VPm=null,CAM=[0,0,0],camD=CAMD,spaceUI=false,joyUsed=false;
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;
   if((k.length===1&&'wasdqe'.includes(k))||k.startsWith('arrow'))setTouch(false);
   if(!$('#card').classList.contains('hide')){
@@ -1076,14 +1077,14 @@ function render(){
   if(S.steps&&VIEW){const v=VIEW;eye=[P.x+v[0],v[1],P.y+v[2]];ctr=[P.x+(v[4]||0),v[3],P.y+(v[5]||0)]}
   else if(S.steps){
     /* over-the-shoulder camera: it only pulls in when something tall enough to hide you is in the way, and eases back out instead of jumping */
-    const fx=Math.cos(camYaw),fz=Math.sin(camYaw);let want=170;
-    for(let t=.12;t<=1.001;t+=.04){if(camBlocked(P.x-fx*170*t,P.y-fz*170*t,5,20+80*t)){want=Math.max(30,170*(t-.06));break}}
+    const fx=Math.cos(camYaw),fz=Math.sin(camYaw);let want=CAMD;
+    for(let t=.12;t<=1.001;t+=.04){if(camBlocked(P.x-fx*CAMD*t,P.y-fz*CAMD*t,5,20+(CAMH-20)*t)){want=Math.max(26,CAMD*(t-.06));break}}
     camD=want<camD?want:camD+(want-camD)*Math.min(1,FDT*2.2);
-    const d=camD,h=100+(170-d)*.3;
-    eye=[P.x-fx*d,h,P.y-fz*d];ctr=[P.x+fx*45,26,P.y+fz*45];
+    const d=camD,h=CAMH+(CAMD-d)*.28;
+    eye=[P.x-fx*d,h,P.y-fz*d];ctr=[P.x+fx*70,34,P.y+fz*70];
   }else{menuT+=FDT*(REDUCED?.025:.1);eye=[1150+Math.cos(menuT)*900,420,980+Math.sin(menuT)*700];ctr=[1150,0,980]}
   CAM=eye;
-  const V=M4.look(eye,ctr,[0,1,0]),Pm=M4.persp(1.05,VW/VH,3,S.steps?2400:4000);VPm=M4.mul(Pm,V);
+  const V=M4.look(eye,ctr,[0,1,0]),Pm=M4.persp(S.steps?1.12:1.05,VW/VH,3,S.steps?2400:4000);VPm=M4.mul(Pm,V);
   gl.uniformMatrix4fv(U.uVP,false,VPm);gl.uniform3fv(U.uCam,eye);
   const Ld=nrm([-.45,1,-.35]);gl.uniform3fv(U.uL,Ld);
   gl.uniform3fv(U.uLC,night?[.22,.26,.42]:[.58,.53,.43]);gl.uniform3fv(U.uAmb,night?[.14,.15,.25]:[.66,.64,.66]);
