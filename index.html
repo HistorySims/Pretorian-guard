@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Praetorian: Selling Rome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: crime-game swagger over sober Roman sources
+   IDEA: third-person street game in a low-poly Rome of plaster, terracotta and travertine
+   PICTURE: the living 3D city, full screen, camera over the guardsman's shoulder
+   COLOUR and TYPE: terracotta roofs, ochre plaster, Praetorian red, imperial purple; Cinzel caps + Alegreya
+   LAYOUT: full-bleed WebGL, HUD corners, dialog bar bottom, cards centered */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#120c09;overflow:hidden;touch-action:none;font:17px/1.5 Alegreya,Georgia,serif;color:#f3ead7;-webkit-user-select:none;user-select:none}
+#g,#c{display:block;position:fixed;inset:0}
+#c{z-index:2}
+.hide{display:none!important}
+#dlg{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,94vw);background:rgba(20,12,9,.94);border:2px solid #b8862f;border-radius:6px;padding:14px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:5}
+#dlg .who{font:800 15px Cinzel,serif;letter-spacing:.04em;margin-bottom:4px}
+#dlg .txt{font-size:17px;min-height:2.4em}
+#dlg .txt.nar{font-style:italic;color:#e5d6b6}
+#dlg .tap{text-align:right;font-size:13px;color:#b8862f;margin-top:4px}
+#dlg .ch{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#dlg button,#card button{font:600 16px Alegreya,serif;background:#7d1d1d;color:#fff4dc;border:1px solid #d8a84a;border-radius:4px;padding:10px 14px;min-height:44px;text-align:left;cursor:pointer}
+#dlg button:hover,#card button:hover,#dlg button:focus-visible,#card button:focus-visible{background:#a12a24;outline:2px solid #f0c060}
+#card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,6,4,.62);z-index:6;padding:16px}
+#card .inner{width:min(640px,100%);max-height:92vh;overflow:auto;background:linear-gradient(rgba(42,26,18,.97),rgba(26,16,11,.97));border:2px solid #b8862f;border-radius:6px;padding:24px clamp(16px,4vw,32px);box-shadow:0 20px 60px #000}
+#card .kick{font:600 14px Cinzel,serif;color:#d8a84a;letter-spacing:.08em}
+#card h1{font:800 clamp(28px,6vw,44px)/1.05 Cinzel,serif;margin:6px 0 14px;color:#fff1d0;text-wrap:balance}
+#card .body p{margin:0 0 .8em}
+#card .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#card .btns button{text-align:center;flex:1 1 200px}
+#card table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15px}
+#card td,#card th{border-bottom:1px solid #5a3e28;padding:6px 4px;text-align:left;vertical-align:top}
+#card th{font:600 13px Cinzel,serif;color:#d8a84a}
+#card .small{font-size:14px;color:#cdbb98}
+#card ol{padding-left:1.2em}
+#atk{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;background:rgba(125,29,29,.85);border:2px solid #d8a84a;color:#fff4dc;font:800 14px Cinzel,serif;display:flex;align-items:center;justify-content:center;z-index:4;touch-action:none}
+#atk:active{background:#b5322a}
+@media (hover:hover) and (pointer:fine){#atk{display:none}}
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+<canvas id="c"></canvas>
+<div id="atk">STRIKE</div>
+<div id="dlg" class="hide"><div class="who"></div><div class="txt"></div><div class="ch"></div><div class="tap">tap or press space ▸</div></div>
+<div id="card" class="hide"><div class="inner"><div class="kick"></div><h1></h1><div class="body"></div><div class="btns"></div></div></div>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const gcv=$('#g'),gl=gcv.getContext('webgl',{antialias:true})||gcv.getContext('experimental-webgl');
+const cv=$('#c'),cx=cv.getContext('2d');
+let VW,VH,DPR,GDPR;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);GDPR=Math.min(1.5,DPR);VW=innerWidth;VH=innerHeight;
+  cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px';
+  gcv.width=Math.round(VW*GDPR);gcv.height=Math.round(VH*GDPR);gcv.style.width=VW+'px';gcv.style.height=VH+'px';}
+addEventListener('resize',resize);resize();
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=Math.random, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const fmt=n=>n.toLocaleString('en-US');
+const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+
+/* ================= WORLD ================= */
+const WW=2600,WH=1900;
+const LM={capitol:[250,650,330,300],forum:[650,700,450,260],palace:[750,1100,600,380],circus:[700,1540,900,170],castra:[2050,150,420,380],colos:[1500,1030,300,240]};
+const GATE={x:2050,y:300,w:20,h:80};
+let solids=[],blocks=[],ellipses=[],trees=[],piazzas=[],mini=null,LV=1;
+function ov(ax,ay,aw,ah,b){return ax<b[0]+b[2]&&ax+aw>b[0]&&ay<b[1]+b[3]&&ay+ah>b[1]}
+function addS(x,y,w,h,k){const b={x,y,w,h,k};solids.push(b);return b}
+function buildWorld(lv){
+  solids=[];blocks=[];ellipses=[];trees=[];piazzas=[];LV=lv;
+  const r=rng(41), roofs=['#a9553b','#b5623f','#9c4b35','#b8704a','#a34e3a'];
+  const reserved=[LM.capitol,LM.forum,LM.palace,LM.circus,[1990,120,500,440]];
+  if(lv===2)reserved.push(LM.colos);
+  for(let i=0;i<15;i++)for(let j=0;j<14;j++){
+    const x=110+170*i,y=40+140*j,w=120,h=90;
+    if(x+w>WW-20||y+h>WH-20)continue;
+    if(reserved.some(q=>ov(x-25,y-25,w+50,h+50,q)))continue;
+    const q=r(); if(q<.06){piazzas.push({x,y,w,h});continue}
+    const b=addS(x,y,w,h,'insula');b.roof=roofs[Math.floor(r()*roofs.length)];b.atr=r()<.3;blocks.push(b);
+  }
+  addS(0,0,85,WH,'river');
+  addS(330,690,170,110,'temple');
+  addS(690,730,80,60,'temple');addS(990,730,80,60,'temple');addS(720,905,260,40,'basilica');
+  const [px,py,pw,ph]=LM.palace;
+  addS(px,py,250,16,'pwall');addS(1080,py,px+pw-1080,16,'pwall');addS(px,py+ph-16,pw,16,'pwall');addS(px,py,16,ph,'pwall');addS(px+pw-16,py,16,ph,'pwall');
+  addS(980,1165,110,100,'room');addS(1150,1165,140,90,'room');addS(980,1335,110,95,'room');addS(1150,1325,140,105,'room');
+  addS(760,1615,780,18,'spina');
+  addS(2050,150,420,20,'cwall');addS(2050,510,420,20,'cwall');addS(2450,150,20,380,'cwall');addS(2050,150,20,150,'cwall');addS(2050,380,20,150,'cwall');
+  addS(2290,250,110,80,'hq');addS(2100,420,150,24,'barr');addS(2100,462,150,24,'barr');addS(2290,420,140,24,'barr');addS(2290,462,140,24,'barr');
+  if(lv===2)ellipses.push({cx:1650,cy:1150,rx:130,ry:105});
+  const tp=[[275,680,'p'],[275,770,'c'],[275,860,'p'],[275,930,'c'],[555,680,'c'],[555,770,'p'],[555,860,'c'],[555,930,'p'],[330,930,'c'],[505,930,'c'],[790,1130,'c'],[790,1450,'c']];
+  for(const pz of piazzas){tp.push([pz.x+30,pz.y+25,'p']);tp.push([pz.x+95,pz.y+70,'c'])}
+  for(const[x,y,k]of tp){trees.push({x,y,k});addS(x-4,y-4,8,8,'tree')}
+  buildMini();build3D(lv);
+}
+function hitRect(x,y,r,b){if(x+r<b.x||x-r>b.x+b.w||y+r<b.y||y-r>b.y+b.h)return false;const nx=clamp(x,b.x,b.x+b.w),ny=clamp(y,b.y,b.y+b.h);const dx=x-nx,dy=y-ny;return dx*dx+dy*dy<r*r}
+function blocked(x,y,r){
+  if(x<r||y<r||x>WW-r||y>WH-r)return true;
+  for(const b of solids)if(hitRect(x,y,r,b))return true;
+  if(S.gate&&hitRect(x,y,r,GATE))return true;
+  for(const e of ellipses){const dx=(x-e.cx)/(e.rx+r),dy=(y-e.cy)/(e.ry+r);if(dx*dx+dy*dy<1)return true}
+  return false;
+}
+function moveEnt(e,dx,dy,r){let m=0;if(!blocked(e.x+dx,e.y,r)){e.x+=dx;m++}if(!blocked(e.x,e.y+dy,r)){e.y+=dy;m++}return m}
+function freeSpot(){for(let k=0;k<200;k++){const x=120+R()*(WW-200),y=40+R()*(WH-80);
+  if(ov(x-20,y-20,40,40,[2050,150,420,380])||ov(x-20,y-20,40,40,LM.palace))continue;
+  if(!blocked(x,y,14))return{x,y}}return{x:1275,y:500}}
+function buildMini(){
+  const s=.06;mini=document.createElement('canvas');mini.width=WW*s;mini.height=WH*s;const m=mini.getContext('2d');
+  m.fillStyle='#d8c8a2';m.fillRect(0,0,mini.width,mini.height);
+  m.fillStyle='#4f7f95';m.fillRect(0,0,85*s,mini.height);
+  m.fillStyle='#a9b07a';m.fillRect(250*s,650*s,330*s,300*s);
+  m.fillStyle='#ece3cc';m.fillRect(650*s,700*s,450*s,260*s);
+  m.fillStyle='#e8dfc8';m.fillRect(750*s,1100*s,600*s,380*s);
+  m.fillStyle='#d2b47c';m.fillRect(700*s,1540*s,900*s,170*s);
+  m.fillStyle='#8a7d66';m.fillRect(2050*s,150*s,420*s,380*s);
+  for(const b of blocks){m.fillStyle='#a5644a';m.fillRect(b.x*s,b.y*s,b.w*s,b.h*s)}
+  if(LV===2){m.fillStyle='#e3d5b5';m.beginPath();m.ellipse(1650*s,1150*s,130*s,105*s,0,0,7);m.fill()}
+}
+
+/* ================= STATE ================= */
+const P={x:0,y:0,dir:0,hp:100,cd:0,swing:0,walk:0,hurtT:9};
+let S={};
+let peds=[],trail=[],toasts=[];
+let RES={};try{RES=JSON.parse(localStorage.getItem('praet_res')||'{}')}catch(e){RES={}}
+function saveRes(){try{localStorage.setItem('praet_res',JSON.stringify(RES))}catch(e){}}
+function toast(t,c){toasts.push({t,c:c||'#fff1d0',life:2.6})}
+function addFama(n){S.fama=clamp(S.fama+n,0,100);toast(`Fama ${n>0?'+':''}${n}`,n>0?'#9fe39a':'#ff9a8a')}
+function addPurse(n){S.purse+=n;toast(`${n>0?'+':''}${fmt(n)} HS`,n>0?'#ffe08a':'#ff9a8a')}
+
+/* ================= LOOKS & DRAW ================= */
+const LOOK={
+  player:{b:'#a3262a',helm:'#aab3bd',crest:'#e0302a'},
+  guard:{b:'#86282a',helm:'#9aa3ad',crest:'#b82a26'},
+  chaerea:{b:'#5e1a1a',helm:'#c7a75a',crest:'#f2efe6',big:1},
+  caligula:{b:'#5b1f6e',hair:'#3a2a1a',gold:1,toga:1},
+  claudius:{b:'#e9e2d0',hair:'#9a9a9a',stripe:'#6a2380'},
+  pertinax:{b:'#e9e2d0',hair:'#e6e6e6',stripe:'#6a2380'},
+  senator:{b:'#efe8d6',hair:'#4a4036',stripe:'#8a2a8a'},
+  julianus:{b:'#efe8d6',hair:'#3a3028',stripe:'#8a2a8a',gold:1},
+  german:{b:'#4d3f30',hair:'#e8c46a',shield:'#7a5a2c'},
+  thief:{b:'#33302c',hair:'#1e1a16',sack:1},
+  vendor:{b:'#7a6a3a',hair:'#2e241b'},
+  auctioneer:{b:'#2f5d7a',hair:'#2a2018'},
+  freedman:{b:'#3c6b55',hair:'#2a2018'}
+};
+const TUNICS=['#8a7a52','#6b5a3e','#9b6b3a','#5f6f52','#7d5a4a','#a0835a','#56607a','#8b4f3a','#e8e0cc','#e8e0cc'];
+/* ================= 3D ENGINE ================= */
+const M4={
+  id(){const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m},
+  mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]}return o},
+  T(x,y,z){const m=M4.id();m[12]=x;m[13]=y;m[14]=z;return m},
+  S(x,y,z){const m=M4.id();m[0]=x;m[5]=y;m[10]=z;return m},
+  Ry(a){const m=M4.id(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m},
+  Rz(a){const m=M4.id(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m},
+  Rx(a){const m=M4.id(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m},
+  persp(f,asp,n,fa){const t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/asp;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m},
+  look(e,c,u){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z);z=z.map(v=>v/l);
+    let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(...x);x=x.map(v=>v/l);
+    const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+    const m=M4.id();m[0]=x[0];m[4]=x[1];m[8]=x[2];m[1]=y[0];m[5]=y[1];m[9]=y[2];m[2]=z[0];m[6]=z[1];m[10]=z[2];
+    m[12]=-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]);m[13]=-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]);m[14]=-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]);return m}
+};
+const chain=(...ms)=>ms.reduce((a,b)=>M4.mul(a,b));
+const hexC={};function col(h){if(hexC[h])return hexC[h];const n=parseInt(h.slice(1),16);return hexC[h]=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+
+const VS=`attribute vec3 aP,aN,aC;attribute vec2 aU;uniform mat4 uM,uVP;uniform vec3 uTint;varying vec3 vN,vC,vW;varying vec2 vU;
+void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=(uM*vec4(aN,0.)).xyz;vC=aC*uTint;vU=aU;gl_Position=uVP*w;}`;
+const FS=`precision mediump float;varying vec3 vN,vC,vW;varying vec2 vU;uniform sampler2D uTex;uniform float uUseTex,uAlpha,uEmis;
+uniform vec3 uL,uLC,uAmb,uFogC,uCam,uPL,uPLC;uniform vec2 uFog;
+void main(){vec3 c=vC;if(uUseTex>.5)c*=texture2D(uTex,vU).rgb;vec3 n=normalize(vN);
+ vec3 lit=uAmb+uLC*max(dot(n,uL),0.)+uAmb*.25*max(n.y,0.);
+ vec3 pv=uPL-vW;float pd=length(pv);float pa=max(0.,1.-pd/300.);lit+=uPLC*pa*pa*(.35+.65*max(dot(n,pv/max(pd,.001)),0.));
+ vec3 o=uEmis>.5?c:c*lit;float f=clamp((length(vW-uCam)-uFog.x)/(uFog.y-uFog.x),0.,1.);
+ gl_FragColor=vec4(mix(o,uFogC,uEmis>.5?f*.4:f),uAlpha);}`;
+let PRG,A={},U={};
+function glInit(){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  PRG=gl.createProgram();gl.attachShader(PRG,sh(gl.VERTEX_SHADER,VS));gl.attachShader(PRG,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(PRG);gl.useProgram(PRG);
+  for(const a of['aP','aN','aC','aU']){A[a]=gl.getAttribLocation(PRG,a);gl.enableVertexAttribArray(A[a])}
+  for(const u of['uM','uVP','uTint','uTex','uUseTex','uAlpha','uEmis','uL','uLC','uAmb','uFogC','uCam','uPL','uPLC','uFog'])U[u]=gl.getUniformLocation(PRG,u);
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+}
+const STRIDE=11;
+function upload(arr){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr instanceof Float32Array?arr:new Float32Array(arr),gl.STATIC_DRAW);return{b,n:arr.length/STRIDE}}
+let boundBuf=null;
+function drawMesh(m,M,tint,o={}){
+  if(!m||!m.n)return;
+  if(boundBuf!==m.b){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(A.aP,3,gl.FLOAT,false,44,0);gl.vertexAttribPointer(A.aN,3,gl.FLOAT,false,44,12);gl.vertexAttribPointer(A.aC,3,gl.FLOAT,false,44,24);gl.vertexAttribPointer(A.aU,2,gl.FLOAT,false,44,36);boundBuf=m.b}
+  gl.uniformMatrix4fv(U.uM,false,M);gl.uniform3fv(U.uTint,tint||[1,1,1]);
+  gl.uniform1f(U.uUseTex,o.tex?1:0);if(o.tex){gl.bindTexture(gl.TEXTURE_2D,o.tex)}
+  gl.uniform1f(U.uAlpha,o.a==null?1:o.a);gl.uniform1f(U.uEmis,o.emis?1:0);
+  gl.drawArrays(gl.TRIANGLES,0,m.n);
+}
+function mkTex(canvas,repeat){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  const w=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+  const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t}
+
+/* --- geometry builders --- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+function vp(arr,p,n,c,u){arr.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],u[0],u[1])}
+function face(arr,pts,c,ctr,uvs){let n=nrm(crs(sub(pts[1],pts[0]),sub(pts[2],pts[0])));
+  if(ctr){const m=pts.reduce((s,p)=>[s[0]+p[0]/pts.length,s[1]+p[1]/pts.length,s[2]+p[2]/pts.length],[0,0,0]);const d=sub(m,ctr);if(n[0]*d[0]+n[1]*d[1]+n[2]*d[2]<0)n=n.map(v=>-v)}
+  for(let i=1;i<pts.length-1;i++){vp(arr,pts[0],n,c,uvs?uvs[0]:[0,0]);vp(arr,pts[i],n,c,uvs?uvs[i]:[0,0]);vp(arr,pts[i+1],n,c,uvs?uvs[i+1]:[0,0])}}
+const W1=[1,1,1];
+function unitCube(){const a=[],h=.5,O=[0,0,0];const v=(x,y,z)=>[x*h,y*h,z*h];
+  for(const[f]of[[[v(1,-1,-1),v(1,1,-1),v(1,1,1),v(1,-1,1)]],[[v(-1,-1,-1),v(-1,1,-1),v(-1,1,1),v(-1,-1,1)]],[[v(-1,1,-1),v(1,1,-1),v(1,1,1),v(-1,1,1)]],[[v(-1,-1,-1),v(1,-1,-1),v(1,-1,1),v(-1,-1,1)]],[[v(-1,-1,1),v(1,-1,1),v(1,1,1),v(-1,1,1)]],[[v(-1,-1,-1),v(1,-1,-1),v(1,1,-1),v(-1,1,-1)]]])face(a,f,W1,O);return a}
+function unitCyl(seg,top){const a=[],O=[0,0,0],t=top==null?1:top;for(let i=0;i<seg;i++){const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2;
+  const p=(r,an,y)=>[Math.cos(an)*r,y,Math.sin(an)*r];
+  face(a,[p(1,a0,-.5),p(1,a1,-.5),p(t,a1,.5),p(t,a0,.5)].filter((q,k)=>!(t===0&&k===3)),W1,[0,0,0]);
+  face(a,[[0,-.5,0],p(1,a0,-.5),p(1,a1,-.5)],W1,[0,0,0]);if(t>0)face(a,[[0,.5,0],p(t,a0,.5),p(t,a1,.5)],W1,[0,0,0])}
+  return a}
+function unitSphere(){const a=[],L=7,G=10;const p=(i,j)=>{const th=i/L*Math.PI,ph=j/G*Math.PI*2;return[Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph)]};
+  for(let i=0;i<L;i++)for(let j=0;j<G;j++){const q=[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)];const n=nrm(q.reduce((s,v)=>[s[0]+v[0],s[1]+v[1],s[2]+v[2]],[0,0,0]));
+    for(const tr of[[0,1,2],[0,2,3]]){if(i===0&&tr[0]===0&&tr[2]===3&&false)continue;for(const k of tr)vp(a,q[k],n,W1,[0,0])}}return a}
+let G3={};
+function emit(arr,unit,M,c,wallOff){for(let i=0;i<unit.length;i+=STRIDE){const x=unit[i],y=unit[i+1],z=unit[i+2],nx=unit[i+3],ny=unit[i+4],nz=unit[i+5];
+  const p=[M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14]];
+  const n=nrm([M[0]*nx+M[4]*ny+M[8]*nz,M[1]*nx+M[5]*ny+M[9]*nz,M[2]*nx+M[6]*ny+M[10]*nz]);
+  let u=[unit[i+9],unit[i+10]];
+  if(wallOff!=null){if(Math.abs(n[1])>.5)u=[.02,.02];else u=[((Math.abs(n[0])>Math.abs(n[2])?p[2]:p[0])+wallOff)/40,p[1]/40]}
+  vp(arr,p,n,c,u)}}
+function box(arr,x,z,w,d,h,c,y0,wall){emit(arr,G3.cube,chain(M4.T(x+w/2,(y0||0)+h/2,z+d/2),M4.S(w,h,d)),col(c),wall)}
+function hipRoof(arr,x,z,w,d,y,h,c){const C=col(c),ctr=[x+w/2,y-10,z+d/2];const A=[x,y,z],B=[x+w,y,z],Cc=[x+w,y,z+d],D=[x,y,z+d];
+  if(w>=d){const r1=[x+d/2,y+h,z+d/2],r2=[x+w-d/2,y+h,z+d/2];face(arr,[A,B,r2,r1],C,ctr);face(arr,[Cc,D,r1,r2],C,ctr);face(arr,[D,A,r1],C,ctr);face(arr,[B,Cc,r2],C,ctr)}
+  else{const r1=[x+w/2,y+h,z+w/2],r2=[x+w/2,y+h,z+d-w/2];face(arr,[B,Cc,r2,r1],C,ctr);face(arr,[D,A,r1,r2],C,ctr);face(arr,[A,B,r1],C,ctr);face(arr,[Cc,D,r2],C,ctr)}}
+function gable(arr,x,z,w,d,y,h,c,endC){const C=col(c),E=col(endC||c),ctr=[x+w/2,y-10,z+d/2];
+  if(w>=d){const r1=[x,y+h,z+d/2],r2=[x+w,y+h,z+d/2];face(arr,[[x,y,z],[x+w,y,z],r2,r1],C,ctr);face(arr,[[x,y,z+d],[x+w,y,z+d],r2,r1],C,ctr);face(arr,[[x,y,z],[x,y,z+d],r1],E,ctr);face(arr,[[x+w,y,z],[x+w,y,z+d],r2],E,ctr)}
+  else{const r1=[x+w/2,y+h,z],r2=[x+w/2,y+h,z+d];face(arr,[[x,y,z],[x,y,z+d],r2,r1],C,ctr);face(arr,[[x+w,y,z],[x+w,y,z+d],r2,r1],C,ctr);face(arr,[[x,y,z],[x+w,y,z],r1],E,ctr);face(arr,[[x,y,z+d],[x+w,y,z+d],r2],E,ctr)}}
+function cyl(arr,x,z,r,h,c,y0,top){emit(arr,top===0?G3.cone:G3.cyl,chain(M4.T(x,(y0||0)+h/2,z),M4.S(r,h,r)),col(c))}
+
+/* --- textures --- */
+let TEX={};
+function makeTextures(){
+  let c=document.createElement('canvas');c.width=c.height=64;let g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,64,64);
+  for(let i=0;i<220;i++){g.fillStyle=`rgba(120,90,60,${Math.random()*.08})`;g.fillRect(Math.random()*64,Math.random()*64,3,3)}
+  g.fillStyle='rgba(90,60,40,.35)';g.fillRect(0,60,64,4);
+  g.fillStyle='#3a281c';g.fillRect(24,22,16,22);g.fillStyle='#6b4a2e';g.fillRect(24,42,16,3);
+  TEX.wall=mkTex(c,true);
+  c=document.createElement('canvas');c.width=128;c.height=128;g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,128,128);g.fillStyle='#5a4a38';
+  for(const yy of[8,50,92]){g.beginPath();g.moveTo(24,yy+34);g.lineTo(24,yy+14);g.arc(64,yy+14,40,Math.PI,0);g.lineTo(104,yy+34);g.fill()}
+  g.fillStyle='rgba(120,100,70,.5)';for(const yy of[46,88])g.fillRect(0,yy,128,4);
+  TEX.arch=mkTex(c,true);
+}
+function makeGround(lv){
+  const N=2048,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');g.scale(N/WW,N/WH);
+  g.fillStyle='#cdbb94';g.fillRect(0,0,WW,WH);
+  const rr=rng(3);for(let i=0;i<9000;i++){g.fillStyle=rr()<.5?'rgba(255,245,220,.05)':'rgba(90,70,40,.05)';g.fillRect(rr()*WW,rr()*WH,6+rr()*10,4+rr()*6)}
+  g.fillStyle='#4f7f95';g.fillRect(0,0,88,WH);g.fillStyle='rgba(200,230,240,.35)';for(let y=0;y<WH;y+=40)g.fillRect(14+(y%80?10:0),y,40,3);
+  g.fillStyle='#9fa86d';g.beginPath();g.roundRect(240,640,350,320,70);g.fill();
+  g.fillStyle='#e9e0c8';g.fillRect(650,700,450,260);g.strokeStyle='rgba(140,120,90,.35)';g.lineWidth=2;
+  for(let i=0;i<=450;i+=25){g.beginPath();g.moveTo(650+i,700);g.lineTo(650+i,960);g.stroke()}for(let j=0;j<=260;j+=25){g.beginPath();g.moveTo(650,700+j);g.lineTo(1100,700+j);g.stroke()}
+  g.fillStyle='#efe7d4';g.fillRect(750,1100,600,380);
+  g.strokeStyle='rgba(130,95,60,.55)';g.lineWidth=7;for(let r=40;r<=170;r+=20){g.beginPath();g.arc(780,1300,r,-1.2,1.2);g.stroke()}
+  g.fillStyle='rgba(80,55,35,.25)';g.fillRect(1090,1150,60,300);
+  g.fillStyle='#d6b77c';g.beginPath();g.roundRect(700,1540,900,170,80);g.fill();g.strokeStyle='#a98a55';g.lineWidth=8;g.stroke();
+  g.fillStyle='#bfa87c';g.fillRect(2050,150,420,380);
+  if(lv===2){g.fillStyle='#e3d5b5';g.beginPath();g.ellipse(1650,1150,138,113,0,0,7);g.fill();g.fillStyle='#d8b67a';g.beginPath();g.ellipse(1650,1150,62,42,0,0,7);g.fill()}
+  for(const pz of piazzas){g.fillStyle='#ddd0b0';g.fillRect(pz.x,pz.y,pz.w,pz.h);g.fillStyle='#6a9ab0';g.beginPath();g.arc(pz.x+pz.w/2,pz.y+pz.h/2,12,0,7);g.fill()}
+  g.fillStyle='rgba(40,25,15,.28)';for(const b of solids){if(b.k==='river'||b.k==='tree')continue;g.fillRect(b.x+6,b.y+6,b.w+8,b.h+8)}
+  return mkTex(c,false);
+}
+
+/* --- world meshes --- */
+let WM={};
+function build3D(lv){
+  if(!gl)return;
+  if(!G3.cube){G3.cube=unitCube();G3.cyl=unitCyl(10);G3.cone=unitCyl(8,0);G3.sph=unitSphere();
+    G3.mCube=upload(G3.cube);G3.mCyl=upload(G3.cyl);G3.mCone=upload(G3.cone);G3.mSph=upload(G3.sph);makeTextures()}
+  for(const k in WM)if(WM[k]&&WM[k].b)gl.deleteBuffer(WM[k].b);
+  const walls=[],stone=[],roofs=[],colos=[],grd=[];
+  const r=rng(77),plaster=['#e2c79c','#d9b98a','#e8d3ab','#cfa877','#e4cfa6','#d6a978','#ead9b8'];
+  for(const b of solids){
+    if(b.k==='insula'){const h=b.h3||(b.h3=88+Math.floor(r()*80));box(walls,b.x,b.y,b.w,b.h,h,plaster[Math.floor(r()*plaster.length)],0,r()*40);
+      hipRoof(roofs,b.x-4,b.y-4,b.w+8,b.h+8,h,20+r()*6,b.roof);
+      if(r()<.5)box(stone,b.x+10,b.y+b.h,b.w-20,5,3,'#6b4a2e',44);if(r()<.4)box(stone,b.x+14,b.y-6,b.w-28,6,22,'#8a5a3a',0);}
+    else if(b.k==='temple'||b.k==='basilica'){
+      const big=b.x===330,pod=big?26:14,colH=big?52:42;
+      box(stone,b.x,b.y,b.w,b.h,pod,'#d8d0bc');
+      box(walls,b.x+16,b.y+14,b.w-32,b.h-28,colH,'#f0e8d4',pod,0);
+      const sp=13;for(let x=b.x+6;x<=b.x+b.w-6;x+=sp){cyl(stone,x,b.y+6,3.2,colH,'#f4eedf',pod);cyl(stone,x,b.y+b.h-6,3.2,colH,'#f4eedf',pod)}
+      for(let z=b.y+6+sp;z<b.y+b.h-6;z+=sp){cyl(stone,b.x+6,z,3.2,colH,'#f4eedf',pod);cyl(stone,b.x+b.w-6,z,3.2,colH,'#f4eedf',pod)}
+      box(stone,b.x+1,b.y+1,b.w-2,b.h-2,6,'#ece4cf',pod+colH);
+      gable(roofs,b.x-2,b.y-2,b.w+4,b.h+4,pod+colH+6,big?24:16,'#b5623f','#e8e0cc');}
+    else if(b.k==='pwall')box(walls,b.x,b.y,b.w,b.h,46,'#e2d6bb',0,0);
+    else if(b.k==='room'){box(walls,b.x,b.y,b.w,b.h,80,'#e9d6b4',0,7);hipRoof(roofs,b.x-4,b.y-4,b.w+8,b.h+8,80,22,'#b86b4b')}
+    else if(b.k==='spina'){box(stone,b.x,b.y,b.w,b.h,10,'#cdbf9c');box(stone,1146,1620,8,8,86,'#c9b48e',10);emit(stone,G3.cone,chain(M4.T(1150,102,1624),M4.S(5.7,12,5.7)),col('#e2b23c'))}
+    else if(b.k==='cwall'){const h=55;box(stone,b.x,b.y,b.w,b.h,h,'#9d917b');
+      const horiz=b.w>b.h;for(let k=4;k<(horiz?b.w:b.h)-4;k+=16){horiz?box(stone,b.x+k,b.y,8,b.h,9,'#8e8370',h):box(stone,b.x,b.y+k,b.w,8,9,'#8e8370',h)}}
+    else if(b.k==='hq'){box(walls,b.x,b.y,b.w,b.h,60,'#d9b98a',0,3);hipRoof(roofs,b.x-4,b.y-4,b.w+8,b.h+8,60,22,'#a35a40')}
+    else if(b.k==='barr'){box(walls,b.x,b.y,b.w,b.h,30,'#cfa877',0,5);gable(roofs,b.x-3,b.y-3,b.w+6,b.h+6,30,12,'#9c5a3e')}
+    else if(b.k==='tree'){}
+  }
+  for(const[tx,tz]of[[2040,140],[2440,140],[2040,500],[2440,500],[2035,270],[2035,375]])box(stone,tx,tz,36,36,74,'#958a74');
+  for(const t of trees){if(t.k==='p'){cyl(stone,t.x,t.y,3.5,46,'#6b4a32');emit(stone,G3.sph,chain(M4.T(t.x,54,t.y),M4.S(30,10,30)),col('#4f6b35'))}
+    else{cyl(stone,t.x,t.y,3,10,'#5a3d28');emit(stone,G3.cone,chain(M4.T(t.x,44,t.y),M4.S(9,70,9)),col('#3f5a30'))}}
+  if(lv===2){const E={cx:1650,cy:1150,rx:130,ry:105},N=64;
+    const ring=(rx,ry,y0,h,c,ctrIn)=>{for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;const p=(a,y)=>[E.cx+Math.cos(a)*rx,y,E.cy+Math.sin(a)*ry];
+      face(colos,[p(a0,y0),p(a1,y0),p(a1,y0+h),p(a0,y0+h)],col(c),ctrIn?[E.cx+Math.cos(a0)*rx*2,y0+h/2,E.cy+Math.sin(a0)*ry*2]:[E.cx,y0+h/2,E.cy],[[i*.75,y0/45],[(i+1)*.75,y0/45],[(i+1)*.75,(y0+h)/45],[i*.75,(y0+h)/45]])}};
+    ring(130,105,0,100,'#e8dcc0');ring(122,97,0,100,'#d8c9a8',true);
+    for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;const p=(a,rx,ry,y)=>[E.cx+Math.cos(a)*rx,y,E.cy+Math.sin(a)*ry];
+      face(stone,[p(a0,122,97,100),p(a1,122,97,100),p(a1,130,105,100),p(a0,130,105,100)],col('#efe4c8'),[E.cx,0,E.cy]);
+      face(stone,[p(a0,122,97,100),p(a1,122,97,100),p(a1,66,46,18),p(a0,66,46,18)],col('#b9a682'),[E.cx,200,E.cy])}}
+  vp(grd,[0,0,0],[0,1,0],W1,[0,0]);vp(grd,[WW,0,0],[0,1,0],W1,[1,0]);vp(grd,[WW,0,WH],[0,1,0],W1,[1,1]);
+  vp(grd,[0,0,0],[0,1,0],W1,[0,0]);vp(grd,[WW,0,WH],[0,1,0],W1,[1,1]);vp(grd,[0,0,WH],[0,1,0],W1,[0,1]);
+  if(TEX.ground)gl.deleteTexture(TEX.ground);TEX.ground=makeGround(lv);
+  WM={walls:upload(walls),stone:upload(stone),roofs:upload(roofs),colos:upload(colos),ground:upload(grd)};boundBuf=null;
+}
+
+/* --- people --- */
+const SKIN='#d9a77d';
+function personParts(L,walk,swingT,armed){
+  const out=[],sw=Math.sin(walk*11)*.6,toga=!!(L.stripe||L.toga),soldier=!!L.helm;
+  const add=(m,M,c)=>out.push([m,M,c]);
+  for(const s of[-1,1])add(G3.mCube,chain(M4.T(0,14,s*3.3),M4.Rz(s*sw),M4.T(0,-7,0),M4.S(4.2,14,4.2)),soldier?'#6a4a30':'#7a5a40');
+  if(toga){add(G3.mCyl,chain(M4.T(0,15,0),M4.S(7.6,26,7.6)),L.b);if(L.stripe)add(G3.mCube,chain(M4.T(6.6,19,0),M4.Rx(.5),M4.S(2,22,3)),L.stripe)}
+  else{add(G3.mCyl,chain(M4.T(0,14.5,0),M4.S(6.6,7,7.4)),L.b)}
+  add(G3.mCube,chain(M4.T(0,23,0),M4.S(8.5,15,13)),soldier?L.armor||'#9b9a92':L.b);
+  if(soldier){add(G3.mCube,chain(M4.T(-1.5,26,0),M4.S(9,6,14.5)),L.b);add(G3.mCube,chain(M4.T(0,16.5,0),M4.S(9,2.2,13.6)),'#3a2a1a')}
+  if(L.gold)add(G3.mCube,chain(M4.T(0,17,0),M4.S(9,2,14)),'#e2b23c');
+  const armC=toga?L.b:SKIN;
+  add(G3.mCube,chain(M4.T(0,29,-7.8),M4.Rz(-sw*.8),M4.T(0,-6,0),M4.S(3.2,12,3.2)),armC);
+  let RA;
+  if(swingT>0){const p=1-swingT/.22;RA=chain(M4.T(0,29,7.8),M4.Ry(-1.2+2.4*p),M4.Rz(1.5),M4.T(0,-6,0))}
+  else RA=chain(M4.T(0,29,7.8),M4.Rz(sw*.8+(armed?.35:0)),M4.T(0,-6,0));
+  add(G3.mCube,chain(RA,M4.S(3.2,12,3.2)),armC);
+  if(armed)add(G3.mCube,chain(RA,M4.T(0,-12,0),M4.S(1.6,18,2.6)),'#dfe3e8');
+  add(G3.mSph,chain(M4.T(0,35,0),M4.S(5,5.5,5)),SKIN);
+  if(L.helm){add(G3.mSph,chain(M4.T(-.3,36.6,0),M4.S(5.8,4.8,5.8)),L.helm);
+    add(G3.mCube,L.big?chain(M4.T(0,42,0),M4.S(2.2,4.5,13)):chain(M4.T(-.5,42,0),M4.S(12,4.5,2.2)),L.crest)}
+  else if(L.hair){add(G3.mSph,chain(M4.T(-1,36.6,0),M4.S(5.2,4.2,5.3)),L.hair)}
+  if(L.gold&&!L.helm)add(G3.mCyl,chain(M4.T(0,38,0),M4.S(5.5,1.4,5.5)),'#5f9a3a');
+  if(L.shield){add(G3.mCube,chain(M4.T(2,22,-11),M4.S(11,18,2.5)),L.shield);add(G3.mSph,chain(M4.T(2,22,-12.5),M4.S(2.2,2.2,1.4)),'#c9a24a')}
+  if(L.sack)add(G3.mSph,chain(M4.T(-8,26,0),M4.S(5.5,6.5,5.5)),'#8a6a3a');
+  return out;
+}
+const partCache=new Map();
+function drawPerson3(e,x,z,dir,L,walk,down,swingT,armed){
+  let M=chain(M4.T(x,down?4.5:0,z),M4.Ry(-dir));if(down)M=M4.mul(M,M4.Rz(-1.5));
+  if(L.big)M=M4.mul(M,M4.S(1.1,1.1,1.1));
+  for(const[m,lm,c]of personParts(L,walk,swingT,armed))drawMesh(m,M4.mul(M,lm),col(c));
+  BLOBS.push([x,z]);
+}
+let BLOBS=[];
+/* ================= DIALOG & CARDS ================= */
+const COLS={Chaerea:'#ff8a7a',Caesar:'#d9a6ff',Claudius:'#e8d3ff',Sabinus:'#ffb38a',Gratus:'#ffd27a',Pertinax:'#e8e8ff',Sulpicianus:'#b8e0ff',Julianus:'#ffe08a',Flavius:'#ffc6a0',Laetus:'#ff9c9c',Centurion:'#ffb0b0',Auctioneer:'#a8e6cf'};
+const dlg={q:[],choices:null,done:null,btns:[],choicesShown:false};
+const D$=$('#dlg');
+function runDialog(lines,choices,done){dlg.choicesShown=false;dlg.q=(lines||[]).slice();dlg.choices=choices||null;dlg.done=done||null;D$.classList.remove('hide');$('#atk').classList.add('hide');
+  if(!dlg.q.length&&dlg.choices){showLine('','',true);return}
+  if(!dlg.q.length){closeDlg();return}
+  nextLine()}
+function showLine(w,t,withCh){
+  const wEl=D$.querySelector('.who'),tEl=D$.querySelector('.txt'),ch=D$.querySelector('.ch');
+  wEl.textContent=w;wEl.style.color=COLS[w]||'#f3ead7';tEl.textContent=t;tEl.className='txt'+(w?'':' nar');
+  ch.innerHTML='';dlg.btns=[];dlg.choicesShown=!!withCh;
+  D$.querySelector('.tap').classList.toggle('hide',!!withCh);
+  if(withCh){const cs=typeof dlg.choices==='function'?dlg.choices():dlg.choices;cs.forEach((c,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${c.t}`;
+    b.onclick=ev=>{ev.stopPropagation();c.fx&&c.fx();const cur=dlg.choices,done=dlg.done;if(c.again)runDialog(c.reply,cur,done);else runDialog(c.reply||[],null,done)};ch.appendChild(b);dlg.btns.push(b)})}
+}
+function nextLine(){if(dlg.choicesShown)return;
+  if(!dlg.q.length){closeDlg();return}
+  const[w,t]=dlg.q.shift();showLine(w,t,!dlg.q.length&&!!dlg.choices)}
+function closeDlg(){D$.classList.add('hide');$('#atk').classList.remove('hide');dlg.choicesShown=false;const d=dlg.done;dlg.done=null;d&&d()}
+D$.addEventListener('click',()=>nextLine());
+function showCard(o){const c=$('#card');c.classList.remove('hide');$('#atk').classList.add('hide');
+  c.querySelector('.kick').textContent=o.kicker||'';c.querySelector('h1').textContent=o.title||'';
+  c.querySelector('.body').innerHTML=o.html||(o.body||[]).map(p=>`<p>${p}</p>`).join('');
+  const bt=c.querySelector('.btns');bt.innerHTML='';
+  (o.buttons||[{t:'Continue',fn:()=>{}}]).forEach(b=>{const e=document.createElement('button');e.textContent=b.t;e.onclick=()=>{c.classList.add('hide');$('#atk').classList.remove('hide');b.fn()};bt.appendChild(e)});
+  c.querySelector('.inner').scrollTop=0;
+  setTimeout(()=>bt.firstChild&&bt.firstChild.focus(),50)}
+const paused=()=>!D$.classList.contains('hide')||!$('#card').classList.contains('hide')||!S.steps;
+
+/* ================= STEP ENGINE ================= */
+function mkActor(a){return{x:a.x,y:a.y,k:a.k,n:a.n||'',dir:a.dir||Math.PI/2,walk:0,ti:0,spd:a.spd||150,follow:false}}
+function findActor(n){return S.actors.find(a=>a.n===n)}
+function startLevel(lv){D$.classList.add("hide");dlg.done=null;dlg.choicesShown=false;
+  const L=lv===1?L1():L2();
+  buildWorld(lv);
+  S={lv,steps:L.steps,si:-1,purse:L.purse,fama:L.fama,actors:[],followers:[],night:false,gate:false,enemies:[],thieves:[],banner:null,flash:null,flags:{},time:0};
+  P.x=L.start[0];P.y=L.start[1];P.hp=100;P.dir=Math.PI;camYaw=Math.PI;
+  peds=[];for(let i=0;i<60;i++){const p=freeSpot();peds.push({x:p.x,y:p.y,a:R()*7,v:40,t:R()*3,flee:0,down:0,walk:0,L:{b:TUNICS[Math.floor(R()*TUNICS.length)],hair:['#2a2018','#4a3a28','#6a5a48','#bbb'][Math.floor(R()*4)]}})}
+  trail=[{x:P.x,y:P.y}];toasts=[];
+  next();
+}
+function next(){S.si++;startStep(false)}
+function startStep(restart){
+  const st=S.steps[S.si];if(!st){menu();return}
+  S.step=st;S.stepDone=false;S.stepStart={x:P.x,y:P.y};
+  if('night' in st)S.night=st.night;if('gate' in st)S.gate=st.gate;
+  if(st.place&&!restart){P.x=st.place[0];P.y=st.place[1];trail=[{x:P.x,y:P.y}]}
+  if(st.actors)S.actors=st.actors.map(mkActor);
+  if(st.add&&!restart)st.add.forEach(a=>S.actors.push(mkActor(a)));
+  if(st.clearFollowers){S.followers.forEach(f=>f.follow=false);S.followers=[];if(st.clearFollowers==='remove')S.actors=S.actors.filter(a=>!a.tmp)}
+  if(st.followers&&!restart){trail=[{x:P.x,y:P.y}];st.followers.forEach((f,i)=>{const a=mkActor({x:P.x+(R()-.5)*8,y:P.y+(R()-.5)*8,k:f.k,n:f.n,spd:f.spd||165});a.tmp=1;a.follow=true;S.actors.push(a);S.followers.push(a)})}
+  if(st.mission&&!restart)S.banner={t:3.2,text:st.mission};
+  if(st.enter&&!restart)st.enter();
+  S.enemies=[];S.thieves=[];
+  switch(st.type){
+    case 'card':showCard({kicker:st.kicker,title:st.title,body:st.body,html:typeof st.html==='function'?st.html():st.html,buttons:st.buttons||[{t:st.btn||'Continue',fn:next}]});break;
+    case 'dlg':runDialog(st.lines,st.choices,next);break;
+    case 'go':if(st.npc&&!findActor(st.npc.n))S.actors.push(mkActor({x:st.x+(st.npc.dx||0),y:st.y+(st.npc.dy||0),k:st.npc.k,n:st.npc.n}));S.timer=st.timer||0;break;
+    case 'visits':S.visits=st.pts.map(p=>({...p,done:false}));break;
+    case 'search':S.visits=st.pts.map(p=>({...p,done:false}));S.checked=0;break;
+    case 'follow':(st.who||[]).forEach(n=>{const a=findActor(n);if(a&&!a.follow){a.follow=true;a.spd=st.spd||a.spd;S.followers.push(a)}});if(!restart)trail=[{x:P.x,y:P.y}];break;
+    case 'escape':st.spawn.forEach(([x,y])=>S.enemies.push({x,y,hp:3,cd:0,dir:0,walk:0,down:false,L:LOOK.german}));break;
+    case 'chase':for(let i=0;i<st.n;i++)S.thieves.push({x:st.cx+(i-1)*60,y:st.cy+((i%2)?40:-30),dir:0,walk:0,caught:false,run:0,phase:R()*3});break;
+    case 'auction':S.auc={first:true,turn:'S',actual:0,rep:0,from:'S',inf:0,lim:14,t:99,warned:false};break;
+    case 'fx':st.fn();next();break;
+  }
+}
+const SPOT={S:{x:2345,y:362},J:{x:2110,y:192}};
+function targets(){
+  const st=S.step;if(!st)return[];
+  switch(st.type){
+    case 'go':return S.stepDone?[]:[{x:st.x,y:st.y}];
+    case 'visits':case 'search':return S.visits.filter(v=>!v.done);
+    case 'follow':case 'escape':return[{x:st.goal[0],y:st.goal[1]}];
+    case 'chase':return S.thieves.filter(t=>!t.caught).map(t=>({x:t.x,y:t.y,red:1}));
+    case 'auction':return[S.auc.turn==='S'?SPOT.S:SPOT.J];
+  }return[];
+}
+function updateStep(dt){
+  const st=S.step;if(!st||S.stepDone)return;
+  const near=(p,r)=>Math.hypot(P.x-p.x,P.y-p.y)<(r||34);
+  switch(st.type){
+    case 'go':
+      if(S.timer>0){S.timer-=dt;if(S.timer<=0)toast(st.late||'Too slow!','#ff9a8a')}
+      if(near(st)){S.stepDone=true;if(st.lines)runDialog(st.lines,st.choices,next);else next()}break;
+    case 'visits':
+      for(const v of S.visits)if(!v.done&&near(v)){v.done=true;const all=S.visits.every(q=>q.done);runDialog(v.lines||[],v.choices,()=>{if(all){S.stepDone=true;if(st.after)runDialog(st.after,null,next);else next()}});break}break;
+    case 'search':
+      for(const v of S.visits)if(!v.done&&near(v)){v.done=true;S.checked++;
+        if(S.checked===3){S.stepDone=true;S.actors.push(mkActor({x:v.x,y:v.y+20,k:st.foundK,n:st.foundN}));runDialog(st.found,null,next)}
+        else toast(st.flavor[S.checked-1],'#ffe9b8');break}break;
+    case 'follow':{
+      const g={x:st.goal[0],y:st.goal[1]},lead=S.followers[0];
+      if(near(g,60)&&(!lead||dist(lead,g)<130)){S.stepDone=true;if(st.lines)runDialog(st.lines,st.choices,next);else next()}break}
+    case 'escape':{
+      for(const e of S.enemies){if(e.down)continue;e.cd-=dt;
+        const d=dist(e,P),dx=(P.x-e.x)/d,dy=(P.y-e.y)/d;e.dir=Math.atan2(dy,dx);
+        if(d>22){moveEnt(e,dx*138*dt,dy*138*dt,11);e.walk+=dt}
+        else if(e.cd<=0){e.cd=.9;P.hp-=12;P.hurtT=0;S.hurtFlash=.25}}
+      if(P.hp<=0){P.hp=0;S.flash={t:1.6,text:'WOUNDED',fn:()=>{P.hp=100;P.x=S.stepStart.x;P.y=S.stepStart.y;startStep(true)}};return}
+      if(near({x:st.goal[0],y:st.goal[1]},50)){S.stepDone=true;S.enemies=[];runDialog(st.lines||[],null,next)}break}
+    case 'chase':{
+      for(const t of S.thieves){if(t.caught)continue;t.phase+=dt;
+        const d=dist(t,P);if(d<24){catchThief(t);continue}
+        let ax,ay;const sprint=(t.phase%4)<2.6;
+        if(d<330){ax=(t.x-P.x)/d;ay=(t.y-P.y)/d}else{ax=Math.cos(t.phase);ay=Math.sin(t.phase)}
+        const cxr=875,cyr=880;if(Math.hypot(t.x-cxr,t.y-cyr)>420){ax=(cxr-t.x);ay=(cyr-t.y);const m=Math.hypot(ax,ay);ax/=m;ay/=m}
+        const sp=d<330?(sprint?150:85):50;
+        if(!moveEnt(t,ax*sp*dt,ay*sp*dt,10)){t.phase+=1.3;moveEnt(t,-ay*sp*dt,ax*sp*dt,10)}
+        t.dir=Math.atan2(ay,ax);t.walk+=dt}
+      if(S.thieves.every(t=>t.caught)){S.stepDone=true;runDialog(st.lines,null,next)}break}
+    case 'auction':{
+      const A=S.auc;if(A.t<99){A.t-=dt;if(A.t<=0&&!A.warned){A.warned=true;toast('The men on the wall are getting restless!','#ff9a8a')}}
+      if(near(A.turn==='S'?SPOT.S:SPOT.J))aucArrive();break}
+  }
+}
+function catchThief(t){t.caught=true;toast('Thief caught! Loot recovered.','#9fe39a');const left=S.thieves.filter(q=>!q.caught).length;if(left)toast(`${left} left`,'#ffe9b8')}
+function aucArrive(){
+  const A=S.auc;A.t=99;A.warned=false;
+  if(A.first){A.first=false;runDialog([['Sulpicianus','You. Runner. Go to the wall and tell Julianus: ten thousand sesterces a man. And remind them I am already inside.']],null,()=>{A.actual=10000;A.from='S';A.turn='J';A.t=A.lim});return}
+  const me=A.turn==='S'?'Sulpicianus':'Julianus',act=A.actual;
+  const ch=[{t:`Tell it straight: ${fmt(act)} a man.`,fx:()=>{A.rep=act}},{t:`Inflate it: say ${fmt(act+2500)} a man.`,fx:()=>{A.rep=act+2500;A.inf++;addFama(-4)}}];
+  const ask=A.turn==='J'?[['','You lean over the wall. Didius Julianus is down there in his senator\'s toga, sweating.'],['Julianus','What is he offering? Quickly!']]:[['Sulpicianus','Well? What does Julianus say?']];
+  runDialog(ask,ch,respond);
+}
+function respond(){
+  const A=S.auc,rep=A.rep;
+  if(A.turn==='J'){
+    if(rep>=20000){A.final=rep+5000;
+      runDialog([['Julianus',`Then not a little more. ${fmt(A.final)} sesterces a man! At once!`],['Julianus','And think, soldiers. Sulpicianus is Pertinax\'s father-in-law. Make him emperor and he will avenge the man you just killed. I will not ask questions.'],['','He holds up his fingers so the whole wall can count them. The men roar. Someone lowers a ladder.']],null,()=>{addPurse(A.final);RES.l2={final:A.final,inf:A.inf};next()});return}
+    const b=rep+2500;A.actual=b;A.from='J';A.turn='S';
+    runDialog([['Julianus',`Then I give ${fmt(b)}. Tell them! Run!`]],null,()=>{A.t=A.lim});
+  }else{
+    if(rep>=20000){A.actual=20000;A.from='S';A.turn='J';
+      runDialog([['Sulpicianus','Twenty thousand. That is everything I can raise. Tell them twenty thousand, and that I am family to the throne.']],null,()=>{A.t=A.lim});return}
+    const b=Math.min(20000,rep+2500);A.actual=b;A.from='S';A.turn='J';
+    runDialog([['Sulpicianus',`${fmt(b)}, then. Go!`]],null,()=>{A.t=A.lim});
+  }
+}
+
+/* ================= COMBAT ================= */
+function attack(){
+  if(paused()||S.flash)return;if(P.cd>0)return;P.cd=.42;P.swing=.22;
+  const fx=Math.cos(P.dir),fy=Math.sin(P.dir);
+  const inArc=e=>{const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);return d<44&&(d<14||(dx*fx+dy*fy)/d>.2)};
+  for(const e of S.enemies)if(!e.down&&inArc(e)){e.hp--;moveEnt(e,fx*26,fy*26,11);e.cd=Math.max(e.cd,.5);if(e.hp<=0){e.down=true;toast('German down','#ffe9b8')}}
+  for(const t of S.thieves)if(!t.caught&&inArc(t))catchThief(t);
+  let hitPed=false;
+  for(const p of peds)if(!p.down&&inArc(p)){p.down=1.4;p.flee=0;hitPed=true}
+  if(hitPed){addFama(-2);for(const p of peds)if(!p.down&&dist(p,P)<230)p.flee=3}
+}
+
+/* ================= LEVEL I : AD 41 ================= */
+const C=(kicker,title,body,o={})=>({type:'card',kicker,title,body,...o});
+const D=(lines,choices,o={})=>({type:'dlg',lines,choices,...o});
+const G=(x,y,obj,o={})=>({type:'go',x,y,obj,...o});
+function L1(){return{start:[2150,360],purse:300,fama:60,steps:[
+C('Level I · January, AD 41','The Watchword',[
+ 'You are a soldier of the <b>Praetorian Guard</b>: the emperor\'s household troops, several thousand picked men living in a walled camp on the edge of Rome. You are paid better than any legionary, and you serve one man.',
+ 'That man is <b>Gaius Caesar</b>, called Caligula. He is twenty-eight years old. He has spent an enormous treasury in a few years, killed senators on a whim, and says he is a god.',
+ 'Your tribune is <b>Cassius Chaerea</b>, an old soldier with a high, thin voice. Caesar finds that voice hilarious.'],{btn:'Report for duty'}),
+G(2200,330,'Report to your tribune, Cassius Chaerea, in the camp.',{mission:'The Watchword',actors:[],npc:{k:'chaerea',n:'Chaerea'},lines:[
+ ['Chaerea','Soldier. Every day Caesar gives the watchword for the guard posts. He insists on giving it to my cohort himself.'],
+ ['Chaerea','Go to the Palatine. Get it from his own mouth. Then carry it to the posts.'],
+ ['Chaerea','And whatever he says, keep your face still.']]}),
+G(1225,1290,'Go to the palace on the Palatine. Get the watchword from Caesar.',{npc:{k:'caligula',n:'Caesar'},lines:[
+ ['Caesar','Ah! One of Chaerea\'s little lambs.'],
+ ['Caesar','Today\'s watchword is... "Venus." Say it back to me. Sweetly. The way your tribune would.'],
+ ['','He holds out his hand to be kissed, the fingers bent into an obscene gesture. The courtiers laugh. You keep your face still.']]}),
+{type:'visits',obj:'Carry the watchword to the three guard posts.',pts:[
+ {x:1040,y:1072,k:'guard',n:'Palace gate',lines:[['','"Venus" again? The sentry grins. "Your tribune must love that one."']]},
+ {x:875,y:722,k:'guard',n:'Forum post',lines:[['','"Venus." The sentry laughs out loud. "Tell Chaerea we said hello. Sweetly."']]},
+ {x:2022,y:340,k:'guard',n:'Camp gate',lines:[['','"Every day it\'s Venus or Priapus," the old sentry says quietly. "Chaerea doesn\'t laugh any more. Have you noticed?"']]}]},
+G(2200,330,'Report back to Chaerea.',{lines:[
+ ['','You give him the word. He says nothing for a long moment.'],
+ ['Chaerea','I served on the Rhine under his father, Germanicus. I was there when the legions mutinied in the year Augustus died. I cut my way out.'],
+ ['Chaerea','Thirty years. And his son makes me a joke for the sentries.']]}),
+G(2200,330,'Talk to Chaerea.',{mission:'Caesar\'s New Taxes',lines:[
+ ['Chaerea','New orders. Caesar has new taxes: on food sold in the city, on a porter\'s daily wage, on every lawsuit.'],
+ ['Chaerea','The tax farmers couldn\'t squeeze hard enough, so now the Guard collects. Centurions. Tribunes. Us.'],
+ ['Chaerea','Four names in the Subura. Bring the money to Caesar.']]}),
+{type:'visits',obj:'Collect Caesar\'s new taxes in the Subura.',pts:[
+ {x:1275,y:435,k:'vendor',n:'Bread seller',lines:[['','"A tax on what I sell, inside the city. Bread! What next, a tax on breathing?" She pays. 40 sesterces for Caesar\'s chest.']]},
+ {x:1445,y:295,k:'vendor',n:'Porter',lines:[['','"An eighth of my day\'s pay. I carried twelve loads today." He counts it into your hand.']]},
+ {x:1615,y:575,k:'freedman',n:'Litigant',lines:[['','"A fortieth of the sum I\'m suing for, before the case is even heard?" He pays, and spits on the ground beside your boot.']]},
+ {x:1445,y:715,k:'vendor',n:'Fig seller',lines:[['','An old woman with four figs and a cracked jar. "I have nothing. Look. Nothing. Take the figs if you want them."']],choices:[
+  {t:'Take the jar. Orders are orders.',fx:()=>{addFama(-10);S.flags.fig='took'},reply:[['','She doesn\'t fight you. The street goes quiet as you walk off.']]},
+  {t:'Pay her tax out of your own purse.',fx:()=>{addPurse(-20);addFama(8);S.flags.fig='paid'},reply:[['','She stares at you like you\'ve grown a second head.']]},
+  {t:'Mark her down as paid and move on.',fx:()=>{addFama(4);S.flags.fig='lied'},reply:[['','A small lie in a very large empire.']]}]}]},
+G(1225,1290,'Deliver the money to Caesar in the palace.',{lines:[
+ ['','Caesar has had gold coins spread in heaps across the floor. He walks across them barefoot. Then he lies down and rolls in them.'],
+ ['Caesar','Pour it out, pour it out. Do you know what I like about money, soldier? It never asks what I\'ve done with it.'],
+ ['','(Suetonius tells this coin story. Ancient writers hated Caligula, so treat the details carefully. The new taxes, and the Guard collecting them, he reports as fact.)']]}),
+G(880,840,'Meet Chaerea in the Forum after dark.',{mission:'The Conspiracy',night:true,actors:[{k:'chaerea',n:'Chaerea',x:860,y:840},{k:'guard',n:'Sabinus',x:905,y:845}],lines:[
+ ['Sabinus','Cornelius Sabinus. Tribune, like him. We won\'t waste your time.'],
+ ['Chaerea','He has men killed for sport. He emptied the treasury Tiberius left in a matter of years. He makes the Senate crawl.'],
+ ['Sabinus','He says he is a god. They say he wants to move the capital to Alexandria. Rome would be a province of his moods.'],
+ ['Chaerea','On the last day of the Palatine Games, we end it. We need men in the passage who know which way to point a sword. Are you one?']],
+ choices:[
+  {t:'I\'m with you.',fx:()=>{S.flags.joined=1},reply:[['Chaerea','Good. Then learn the ground. Tonight.']]},
+  {t:'This is treason against Caesar.',again:true,reply:[['Chaerea','Treason against a man who mocks the oath you swore. Think about the watchword you carried this morning.'],['Sabinus','Ask him again, Chaerea.'],['Chaerea','Are you with us?']]}]}),
+{type:'visits',obj:'Scout the palace by night.',pts:[
+ {x:1120,y:1200,n:'German guard post',lines:[['','Caesar\'s German bodyguard sleeps here: big men from across the Rhine, loyal to him personally. They don\'t care about Rome. They care about Caesar.']]},
+ {x:1120,y:1390,n:'The covered passage',lines:[['','The covered passage between the theater and the palace rooms. Narrow. Dim. Easy to block at both ends.']]},
+ {x:1040,y:1300,n:'Rehearsal room',lines:[['','Here a troupe of well-born boys brought from Asia will rehearse their song. Caesar will want to stop and watch them.']]}]},
+C('24 January, AD 41','The Last Day of the Games',['The Palatine Games have run for days in a temporary theater inside the palace grounds. Caesar has been watching since morning.','Around midday he decides to leave for a bath and a meal, and to look in on the boys from Asia on the way. Chaerea is already in the passage.'],{night:false,actors:[{k:'caligula',n:'Caesar',x:860,y:1250}],place:[1040,1060],btn:'Take your post'}),
+G(860,1250,'Go to Caesar in the theater.',{mission:'Ludi Palatini',lines:[['Caesar','You. Walk ahead of me. Clear the way to the covered passage.']]}),
+{type:'follow',who:['Caesar'],spd:120,goal:[1120,1340],obj:'Lead Caesar into the covered passage.'},
+C('The Passage','"Hoc Age!"',['In the passage, Chaerea steps up and asks for the watchword. Caesar gives him another joke. Chaerea strikes first, shouting the sacrificer\'s cry: "Hoc age!" ("Do it!"). Sabinus and the others close in.','The ancient writers count about thirty wounds. Within the hour other conspirators kill Caesar\'s wife Caesonia and their baby daughter.','Then the Germans hear what has happened.'],{clearFollowers:true,actors:[],btn:'Run'}),
+{type:'escape',obj:'The German bodyguard is loose! Get out of the palace to the Forum. (Strike to knock them back.)',spawn:[[1312,1210],[1312,1400],[1200,1447],[1290,1290],[800,1440]],goal:[880,840],lines:[
+ ['','The Germans rampage through the palace and the nearby streets, cutting down anyone close by, including senators who had nothing to do with the plot.'],
+ ['','The Senate gathers on the Capitol. Some senators are saying the word nobody has said aloud in seventy years: Republic.']]},
+D([['Gratus','You! Back to the palace. Everyone\'s grabbing what they can before the Senate\'s men arrive. Come on!']],null,{mission:'Behind the Curtain',followers:[{k:'guard',n:'Gratus',spd:175}]}),
+{type:'search',obj:'Search the palace. Something is moving behind a curtain.',pts:[{x:1040,y:1300},{x:1312,y:1210},{x:1312,y:1385},{x:1200,y:1447}],
+ flavor:['Just a curtain. Behind it, a smashed lamp.','Empty. Someone already took the silver.'],foundK:'claudius',foundN:'Claudius',found:[
+ ['','Two feet stick out under a curtain. You pull it back. A thin, trembling man of fifty drops to his knees.'],
+ ['','It\'s Claudius: Caesar\'s uncle, the family embarrassment. He limps, he stammers, and everyone has always laughed at him.'],
+ ['Claudius','P-please. I had nothing to do with any of it.'],
+ ['Gratus','Nothing to do with it? He\'s Germanicus\'s brother. He\'s a Caesar!'],
+ ['Gratus','Hail, Imperator!'],
+ ['','The men around you laugh. Then they take it up. A joke turns into a decision.']]},
+{type:'follow',who:['Claudius'],spd:105,goal:[2200,350],obj:'Get Claudius to the Praetorian camp. He is slow and terrified. Stay close.',clearFollowers:'remove'},
+D([['','The Senate sends two tribunes of the people, Veranius and Brocchus. They tell Claudius he should come and submit to the Senate\'s authority.'],
+ ['Claudius','I... I am being held here by force. I c-cannot come.'],
+ ['','Everybody notices that the gates are open.'],
+ ['Centurion','The men want to know what an emperor is worth to them.']],
+ [{t:'Fifteen thousand sesterces a man.',fx:()=>{addFama(-4);S.flags.asked=1},reply:[['Claudius','Fifteen thousand. Yes. Done. Swear to me.']]},
+  {t:'Nothing. We swear for Rome.',fx:()=>{addFama(4);S.flags.asked=0},reply:[['','Nobody waits for you. Somebody else names a price, and Claudius agrees: fifteen thousand sesterces a man.']]}],
+ {mission:'The Price',add:[{k:'senator',n:'Veranius',x:2245,y:385},{k:'senator',n:'Brocchus',x:2270,y:360}]}),
+{type:'fx',fn:()=>addPurse(15000)},
+D([['','The man beside you, counting on his fingers, looks up.'],['','"Why are we doing this?"']],
+ [{t:'A Caesar keeps order. The Republic would mean civil war.',fx:()=>{S.flags.reason='Order: a Caesar prevents civil war'}},
+  {t:'No emperor, no Guard. We protect our own.',fx:()=>{S.flags.reason='Self-preservation: no emperor, no Guard'}},
+  {t:'For the money. Fifteen thousand is fifteen thousand.',fx:()=>{S.flags.reason='The money'}}]),
+{type:'card',kicker:'Level I complete',title:'A Throne for 15,000',html:()=>{RES.l1={reason:S.flags.reason,fama:S.fama,purse:S.purse,asked:S.flags.asked,fig:S.flags.fig};saveRes();return`
+ <p>The Senate held out for a day, then gave in. Claudius ruled for thirteen years, and by most accounts he did not rule badly.</p>
+ <p>Suetonius notes that he was the first of the Caesars to secure the soldiers' loyalty with money. Every emperor after him paid the Guard at his accession.</p>
+ <p>One of his first acts was to have Cassius Chaerea executed. A man who has killed one emperor is dangerous to the next.</p>
+ <table><tr><th>Your purse</th><td>${fmt(S.purse)} HS</td></tr><tr><th>Fama</th><td>${S.fama}</td></tr><tr><th>Why you did it</th><td>${S.flags.reason}</td></tr></table>`},
+ buttons:[{t:'Continue to AD 193',fn:()=>startLevel(2)},{t:'Main menu',fn:menu}]}
+]}}
+
+/* ================= LEVEL II : AD 193 ================= */
+function L2(){return{start:[1275,500],purse:2000,fama:40,steps:[
+C('Level II · AD 193','The Auction',[
+ '152 years later. On New Year\'s Eve, AD 192, the emperor <b>Commodus</b>, who liked to fight as a gladiator in the arena, was strangled in his bath by a wrestler named Narcissus.',
+ 'Among the plotters was the Guard\'s own prefect, <b>Laetus</b>. They chose the new emperor: <b>Pertinax</b>, a 66-year-old general, son of a freed slave, famous for discipline.',
+ 'You joined the Guard under Commodus. It has been a very good life. The Flavian Amphitheater stands where Nero\'s lake used to be. Rome is richer, and so are you.'],{btn:'Make your rounds'}),
+D([['Flavius','Rounds. Same as always. The shopkeepers know the price.'],['Flavius','Under Commodus nobody asked questions. Let\'s see if anyone\'s started asking.']],null,{mission:'Old Habits',actors:[],followers:[{k:'guard',n:'Flavius',spd:175}]}),
+{type:'visits',obj:'Collect "protection" money from the Subura shops.',pts:[
+ {x:1275,y:575,k:'vendor',n:'Wine seller',lines:[['','"The usual?" He sighs and slides a purse across the counter. "Same as under Commodus."']],choices:[
+  {t:'Take it. (+60 HS)',fx:()=>{addPurse(60);addFama(-5);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]},
+ {x:1615,y:295,k:'freedman',n:'Bath-oil seller',lines:[['','"You lot again. I paid two hundred last month. For what? You protect me from you."']],choices:[
+  {t:'Take it. (+80 HS)',fx:()=>{addPurse(80);addFama(-5);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]},
+ {x:1785,y:435,k:'vendor',n:'Cobbler',lines:[['','"Haven\'t you heard? The new emperor posted orders. Soldiers aren\'t to rob or strike citizens any more."']],choices:[
+  {t:'Take it anyway. (+50 HS)',fx:()=>{addPurse(50);addFama(-8);S.flags.ext=(S.flags.ext||0)+1}},{t:'Leave it.',fx:()=>addFama(2)}]}]},
+G(2200,330,'Return to the camp. A centurion is reading out orders.',{npc:{k:'guard',n:'Centurion'},lines:[
+ ['Centurion','New orders from the emperor Pertinax. No striking civilians. No insulting citizens. No carrying axes in the streets.'],
+ ['Centurion','Drill resumes. Watches will be kept properly. Discipline, as in the old days.'],
+ ['Flavius','The old days. Under Commodus we drilled at the dinner table.']]}),
+G(880,840,'Go to the Forum. Pertinax is holding an auction.',{mission:'Everything Must Go',clearFollowers:'remove',actors:[{k:'auctioneer',n:'Auctioneer',x:880,y:800}],lines:[
+ ['Auctioneer','By order of the emperor Pertinax: the property of Commodus is for sale! His gladiator armor! His racing chariots! Silk robes with gold thread!'],
+ ['Auctioneer','Even his household slaves. Every sesterce goes to the treasury, and to the Guard\'s donative.'],
+ ['','A shout from the crowd. Three men grab armfuls of Commodus\'s silks and bolt.']]}),
+{type:'chase',n:3,cx:880,cy:880,obj:'Catch the thieves! Run into them or strike.',lines:[
+ ['Auctioneer','Well run, soldier. Everything in Rome has a price. Even an emperor\'s chariots.'],
+ ['','You think about that on the walk back to camp.']]},
+{type:'visits',obj:'Back at camp, listen to the men.',mission:'Grumbling',actors:[{k:'chaerea',n:'Laetus',x:2330,y:370}],pts:[
+ {x:2150,y:250,k:'guard',n:'Veteran',lines:[['','"Commodus was generous. This old man pays what he promised, slowly, by selling the furniture, and lectures us while he does it."']]},
+ {x:2150,y:390,k:'guard',n:'Young guardsman',lines:[['','"After the plot to put the consul Falco on the throne failed, Pertinax spared the senator. Soldiers were executed, though. On a slave\'s word, they say."']]},
+ {x:2380,y:200,k:'guard',n:'Signifer',lines:[['','"An old man who counts every coin. How long before he starts counting us?"']]},
+ {x:2300,y:370,n:'Prefect Laetus',lines:[['Laetus','I say nothing against the emperor. I only notice that he is not grateful to the men who made him.']]}]},
+C('28 March, AD 193','The March on the Palatine',['Two or three hundred guardsmen take up their swords and march out of the camp, straight across the city to the palace. You are with them.','Nobody stops you. The palace staff open the doors.'],{actors:[],place:[2020,340],btn:'March'}),
+{type:'follow',obj:'Lead the column to the palace gate on the Palatine.',mission:'Eighty-Seven Days',followers:[0,1,2,3,4,5,6,7].map(i=>({k:'guard',n:'',spd:180})),goal:[1040,1080],
+ enter:()=>{S.actors.push(mkActor({x:1040,y:1135,k:'pertinax',n:'Pertinax'}))},lines:[
+ ['','Pertinax does not run. He walks out to meet you in his toga and starts to speak, calm, like a general talking down a mutiny.'],
+ ['Pertinax','Soldiers. I have paid what I promised. I have kept my word. Is this how you keep yours?'],
+ ['','Some of the men lower their swords. Some stare at the floor.']],
+ choices:[{t:'Lower your sword.',fx:()=>{addFama(3);S.flags.lowered=1},reply:[['','You do. It doesn\'t matter. A Tungrian soldier named Tausius steps forward and throws his spear.']]},
+  {t:'Hold steady.',fx:()=>{addFama(-3);S.flags.lowered=0},reply:[['','You hold. So does Tausius, a Tungrian, until he steps forward and throws his spear.']]}]},
+D([['','Pertinax covers his head with his toga and calls on Jupiter. The rest is quick.'],['','They cut off his head and carry it back to the camp on a spear. He reigned eighty-seven days.'],['','Then the fear hits. Someone shouts: back to the camp, shut the gates!']],null,{enter:()=>{const p=findActor('Pertinax');if(p)S.actors=S.actors.filter(a=>a!==p)}}),
+G(2220,350,'Run back to the camp before the city turns on you!',{timer:60,late:'The streets are filling with angry crowds!'}),
+C('Inside the Camp','The Wall',[
+ 'Inside the camp is <b>Sulpicianus</b>, Pertinax\'s father-in-law and prefect of the city. Pertinax had sent him to calm the men. Now he wants to be emperor himself.',
+ 'Outside, at the foot of the wall, a rich senator named <b>Didius Julianus</b> has come running. He wants it too.',
+ 'The gates are shut. The Guard has something to sell. You are the runner.'],{gate:true,clearFollowers:'remove',mission:'The Wall',actors:[{k:'senator',n:'Sulpicianus',x:2345,y:345},{k:'guard',n:'',x:2090,y:200},{k:'guard',n:'',x:2140,y:195},{k:'guard',n:'',x:2200,y:195}],btn:'Start the bidding'}),
+{type:'auction',obj:''},
+{type:'card',kicker:'Level II complete',title:'The Empire Sold',html:()=>{const f=(RES.l2&&RES.l2.final)||25000,inf=(RES.l2&&RES.l2.inf)||0;RES.l2={...RES.l2,fama:S.fama,purse:S.purse,lowered:S.flags.lowered,ext:S.flags.ext||0};saveRes();return`
+ <p>The gates opened for Didius Julianus. ${f===25000?'The price was 25,000 sesterces a man, exactly what Cassius Dio, a senator in Rome that day, recorded.':`You pushed the price to ${fmt(f)} sesterces a man. History records 25,000: Cassius Dio, a senator in Rome that day, wrote it down.`}</p>
+ <p>The people of Rome cursed Julianus in the streets and threw stones at him. In the provinces, Septimius Severus marched his legions on Rome. The Senate turned on Julianus, and he was killed in the palace after sixty-six days.</p>
+ <p>Severus summoned the Praetorians to meet him without weapons. His troops surrounded them, stripped them of their uniforms, and dismissed every one, banned from coming within a hundred miles of Rome.</p>
+ <table><tr><th>Your purse</th><td>${fmt(S.purse)} HS</td></tr><tr><th>Fama</th><td>${S.fama}</td></tr><tr><th>Times you inflated a bid</th><td>${inf}</td></tr></table>`},
+ buttons:[{t:'Compare the two sales',fn:compare},{t:'Main menu',fn:menu}]}
+]}}
+
+/* ================= MENUS ================= */
+function compare(){S.steps=null;const a=RES.l1||{},b=RES.l2||{};
+ showCard({kicker:'Debrief',title:'Two Sales of One Empire',html:`
+ <table><tr><th></th><th>AD 41</th><th>AD 193</th></tr>
+ <tr><th>Emperor removed</th><td>Caligula, killed by Guard officers in a palace passage</td><td>Pertinax, killed by guardsmen at the palace door</td></tr>
+ <tr><th>Case for it</th><td>A cruel ruler; fear of civil war if the Republic returned</td><td>He was strict and paid slowly</td></tr>
+ <tr><th>Price per man</th><td>15,000 HS</td><td>${fmt(b.final||25000)} HS</td></tr>
+ <tr><th>Buyer</th><td>Claudius, found behind a curtain</td><td>Didius Julianus, highest bidder at the wall</td></tr>
+ <tr><th>What came next</th><td>Chaerea executed; 13 years of Claudius</td><td>Julianus dead in 66 days; the Guard dismissed</td></tr>
+ <tr><th>Your reason (41)</th><td colspan="2">${a.reason||'Not played yet'}</td></tr>
+ <tr><th>Your fama</th><td>${a.fama??'–'}</td><td>${b.fama??'–'}</td></tr></table>
+ <ol><li>In 41 the Guard could say it was ending a tyranny and preventing chaos. Does that make the 15,000 different from the 25,000 of 193, or is a sale a sale?</li>
+ <li>Claudius executed Chaerea. Severus dismissed the whole Guard. Why would a new emperor fear the men who made him?</li>
+ <li>Between 41 and 193, who really held the power to make an emperor: the Senate, the people, or the soldiers? Use evidence from both levels.</li></ol>
+ <p class="small"><b>What's real:</b> the events, names, dates, taxes, sums and the auction at the wall. Your character, Flavius, and the exact dialogue are invented. Gratus is named by Josephus as the soldier who found Claudius. Sources: Suetonius, <i>Gaius</i> and <i>Claudius</i>; Josephus, <i>Jewish Antiquities</i> 19; Cassius Dio, book 74 (73); the <i>Historia Augusta</i> lives of Pertinax and Didius Julianus, which are late and often unreliable.</p>`,
+ buttons:[{t:'Main menu',fn:menu}]})}
+function menu(){S.steps=null;
+ showCard({kicker:'A game of the Praetorian Guard',title:'Praetorian: Selling Rome',html:`
+ <p>Twice, the emperor's own bodyguard killed an emperor and sold the throne. Play both.</p>
+ <p><b>Level I, AD 41.</b> Caligula's guard: from carrying watchwords to the murder in the passage, and a throne for Claudius.<br><b>Level II, AD 193.</b> The Guard after Commodus: from shaking down shopkeepers to auctioning the Empire from the camp wall.</p>
+ <p class="small">On a phone: drag the left side to walk, drag the right side to turn the camera, tap STRIKE to fight. On a computer: WASD to walk, drag the mouse or press Q/E to turn, Space to strike. Follow the gold beams and the arrow. Hitting citizens costs fama.</p>`,
+ buttons:[{t:'Level I · AD 41',fn:()=>startLevel(1)},{t:'Level II · AD 193',fn:()=>startLevel(2)},...(RES.l1||RES.l2?[{t:'Compare the two sales',fn:compare}]:[])]})}
+
+/* ================= INPUT ================= */
+const keys={};
+let camYaw=Math.PI,camDragT=9,VPm=null,CAM=[0,0,0];
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;
+  if(!$('#dlg').classList.contains('hide')){
+    if(dlg.choicesShown){const n=parseInt(e.key);if(n>=1&&n<=dlg.btns.length)dlg.btns[n-1].click()}
+    else if(e.key===' '||e.key==='Enter'||e.key.toLowerCase()==='e'){e.preventDefault();nextLine()}
+    return}
+  if(e.key===' '){e.preventDefault();attack()}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+const joy={id:null,ox:0,oy:0,x:0,y:0},look={id:null,lx:0};
+cv.addEventListener('touchstart',e=>{for(const t of e.changedTouches){
+  if(joy.id===null&&t.clientX<VW*.5){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;joy.x=0;joy.y=0}
+  else if(look.id===null){look.id=t.identifier;look.lx=t.clientX}}e.preventDefault()},{passive:false});
+cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches){
+  if(t.identifier===joy.id){let dx=t.clientX-joy.ox,dy=t.clientY-joy.oy;const m=Math.hypot(dx,dy);if(m>50){dx*=50/m;dy*=50/m}joy.x=dx/50;joy.y=dy/50}
+  if(t.identifier===look.id){camYaw+=(t.clientX-look.lx)*.009;look.lx=t.clientX;camDragT=0}}e.preventDefault()},{passive:false});
+const jend=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.x=joy.y=0}if(t.identifier===look.id)look.id=null}};
+cv.addEventListener('touchend',jend);cv.addEventListener('touchcancel',jend);
+let mdown=false;cv.addEventListener('mousedown',()=>{mdown=true});addEventListener('mouseup',()=>{mdown=false});
+addEventListener('mousemove',e=>{if(mdown){camYaw+=e.movementX*.007;camDragT=0}});
+$('#atk').addEventListener('touchstart',e=>{e.preventDefault();attack()},{passive:false});
+$('#atk').addEventListener('mousedown',e=>{e.stopPropagation();attack()});
+
+/* ================= UPDATE ================= */
+const ZONES=[['Capitolium',LM.capitol],['Forum Romanum',LM.forum],['Palatium',LM.palace],['Circus Maximus',LM.circus],['Castra Praetoria',[2030,140,460,400]],['Amphitheatrum Flavium',LM.colos],['Subura',[1100,250,700,500]],['Campus Martius',[90,0,700,600]]];
+let zoneName='',zoneT=0;
+function update(dt){
+  for(const t of toasts)t.life-=dt;toasts=toasts.filter(t=>t.life>0);
+  if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
+  if(S.hurtFlash)S.hurtFlash-=dt;zoneT-=dt;
+  if(S.flash){S.flash.t-=dt;if(S.flash.t<=0){const f=S.flash.fn;S.flash=null;f&&f()}return}
+  if(paused())return;
+  S.time+=dt;camDragT+=dt;
+  if(keys['q'])camYaw-=2*dt;if(keys['e'])camYaw+=2*dt;
+  let ix=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joy.x;
+  let iy=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0)+joy.y;
+  const m=Math.hypot(ix,iy);
+  if(m>.12){if(m>1){ix/=m;iy/=m}
+    const c=Math.cos(camYaw),s=Math.sin(camYaw),dx=-s*ix+c*(-iy),dz=c*ix+s*(-iy);
+    moveEnt(P,dx*180*dt,dz*180*dt,11);P.dir=Math.atan2(dz,dx);P.walk+=dt*Math.min(1,m);
+    if(-iy>.3&&camDragT>1.2&&look.id===null&&!mdown)camYaw+=angDiff(P.dir,camYaw)*Math.min(1,1.3*dt*(-iy));
+    const l=trail[trail.length-1];if(Math.hypot(P.x-l.x,P.y-l.y)>16){trail.push({x:P.x,y:P.y});if(trail.length>600)trail.shift()}}
+  P.cd-=dt;P.swing-=dt;P.hurtT+=dt;if(P.hurtT>3)P.hp=Math.min(100,P.hp+6*dt);
+  const z=ZONES.find(([n,r])=>(n!=='Amphitheatrum Flavium'||LV===2)&&P.x>r[0]&&P.x<r[0]+r[2]&&P.y>r[1]&&P.y<r[1]+r[3]);
+  const zn=z?z[0]:'';if(zn&&zn!==zoneName){zoneT=3}zoneName=zn;
+  for(const p of peds){
+    if(p.down>0){p.down-=dt;if(p.down<=0)p.flee=3;continue}
+    p.t-=dt;let sp=p.v;
+    if(p.flee>0){p.flee-=dt;p.a=Math.atan2(p.y-P.y,p.x-P.x);sp=120}
+    else if(p.t<=0){p.t=1+R()*3;p.a=R()*7;p.v=R()<.25?0:38+R()*18}
+    if(sp>0){if(moveEnt(p,Math.cos(p.a)*sp*dt,Math.sin(p.a)*sp*dt,10)<2){p.a=R()*7;p.t=.6}p.walk+=dt*sp/50}
+  }
+  S.followers.forEach((f,i)=>{
+    const lead=i===0?P:S.followers[i-1];
+    if(dist(f,lead)<(i===0?38:30))return;
+    if(f.ti>=trail.length)f.ti=trail.length-1;
+    let tg=trail[f.ti];
+    while(f.ti<trail.length-1&&Math.hypot(tg.x-f.x,tg.y-f.y)<6){f.ti++;tg=trail[f.ti]}
+    const dx=tg.x-f.x,dy=tg.y-f.y,d=Math.hypot(dx,dy);if(d<1)return;
+    const sp=Math.min(d,f.spd*dt*(dist(f,lead)>160?1.25:1));f.x+=dx/d*sp;f.y+=dy/d*sp;f.dir=Math.atan2(dy,dx);f.walk+=dt;
+  });
+  if(trail.length>3){const minTi=Math.min(...S.followers.map(f=>f.ti),trail.length);if(minTi>40&&S.followers.length){const cut=minTi-20;trail.splice(0,cut);S.followers.forEach(f=>f.ti-=cut)}}
+  updateStep(dt);
+}
+
+/* ================= RENDER ================= */
+function project(x,y,z){if(!VPm)return null;const m=VPm;const w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<=1)return null;
+  return{x:((m[0]*x+m[4]*y+m[8]*z+m[12])/w+1)/2*VW,y:(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/w)/2*VH}}
+let menuT=0;
+function render(){
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,VW,VH);
+  if(!gl)return;
+  const night=S.steps&&S.night;
+  const sky=night?[.05,.07,.14]:[.78,.84,.88];
+  gl.viewport(0,0,gcv.width,gcv.height);gl.clearColor(...sky,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  let eye,ctr;
+  if(S.steps){
+    const fx=Math.cos(camYaw),fz=Math.sin(camYaw);let d=170,h=100;
+    for(let t=.12;t<=1.001;t+=.04){const x=P.x-fx*d*t,z=P.y-fz*d*t;if(blocked(x,z,5)){d=Math.max(30,d*(t-.06));h=100+(170-d)*.3;break}}
+    eye=[P.x-fx*d,h,P.y-fz*d];ctr=[P.x+fx*45,26,P.y+fz*45];
+  }else{menuT+=.0016;eye=[1150+Math.cos(menuT)*900,420,980+Math.sin(menuT)*700];ctr=[1150,0,980]}
+  CAM=eye;
+  const V=M4.look(eye,ctr,[0,1,0]),Pm=M4.persp(1.05,VW/VH,3,S.steps?2400:4000);VPm=M4.mul(Pm,V);
+  gl.uniformMatrix4fv(U.uVP,false,VPm);gl.uniform3fv(U.uCam,eye);
+  const Ld=nrm([-.45,1,-.35]);gl.uniform3fv(U.uL,Ld);
+  gl.uniform3fv(U.uLC,night?[.22,.26,.42]:[.62,.56,.44]);gl.uniform3fv(U.uAmb,night?[.14,.15,.25]:[.66,.64,.66]);
+  gl.uniform3fv(U.uFogC,sky);gl.uniform2fv(U.uFog,night?[120,760]:(S.steps?[600,2200]:[900,3600]));
+  gl.uniform3fv(U.uPL,[P.x,40,P.y]);gl.uniform3fv(U.uPLC,night?[1.1,.75,.42]:[0,0,0]);
+  const I=M4.id();
+  drawMesh(WM.ground,I,W1,{tex:TEX.ground});drawMesh(WM.walls,I,W1,{tex:TEX.wall});drawMesh(WM.stone,I,W1);drawMesh(WM.roofs,I,W1);
+  if(LV===2)drawMesh(WM.colos,I,W1,{tex:TEX.arch});
+  if(S.gate)drawMesh(G3.mCube,chain(M4.T(2060,30,340),M4.S(18,60,80)),col('#5a3a1e'));
+  BLOBS=[];const labels=[];
+  const fxv=Math.cos(camYaw),fzv=Math.sin(camYaw);
+  const vis=(x,z)=>{const dx=x-eye[0],dz=z-eye[2];const d=Math.hypot(dx,dz);return d<(night?700:900)&&(dx*fxv+dz*fzv>-40||d<120||!S.steps)};
+  for(const p of peds)if(vis(p.x,p.y))drawPerson3(p,p.x,p.y,p.a,p.L,p.walk,p.down>0,0,false);
+  if(S.steps){
+    for(const a of S.actors)if(vis(a.x,a.y)){const L=LOOK[a.k]||LOOK.vendor;drawPerson3(a,a.x,a.y,a.dir,L,a.walk,false,0,!!L.helm);if(a.n&&!a.tmp)labels.push([a.x,a.y,a.n])}
+    if(S.visits&&S.step.type==='visits')for(const v of S.visits)if(v.k&&vis(v.x,v.y)){const L=LOOK[v.k];drawPerson3(v,v.x,v.y+4,-Math.PI/2,L,0,false,0,!!L.helm);labels.push([v.x,v.y,v.n,v.done])}
+    for(const e of S.enemies)if(vis(e.x,e.y))drawPerson3(e,e.x,e.y,e.dir,e.L,e.walk,e.down,0,false);
+    for(const t of S.thieves)if(!t.caught&&vis(t.x,t.y))drawPerson3(t,t.x,t.y,t.dir,LOOK.thief,t.walk,false,0,false);
+    if(S.step&&S.step.type==='auction'){drawPerson3(null,2110,118,Math.PI/2,LOOK.julianus,0,false,0,false);labels.push([2110,118,'Julianus'])}
+    drawPerson3(P,P.x,P.y,P.dir,LOOK.player,P.walk,false,P.swing,true);
+  }
+  // transparent pass
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  for(const[x,z]of BLOBS)drawMesh(G3.mCyl,chain(M4.T(x,.6,z),M4.S(11,.6,11)),[0,0,0],{a:.28});
+  const tg=S.steps?targets():[],pulse=(Math.sin((S.time||0)*4)+1)/2;
+  for(const t of tg){
+    if(t.red){drawMesh(G3.mCone,chain(M4.T(t.x,56+pulse*4,t.y),M4.Rz(Math.PI),M4.S(5,10,5)),[1,.25,.15],{emis:1,a:.95});continue}
+    drawMesh(G3.mCyl,chain(M4.T(t.x,260,t.y),M4.S(9,520,9)),[1,.82,.25],{emis:1,a:.22});
+    drawMesh(G3.mCyl,chain(M4.T(t.x,1.2,t.y),M4.S(24+pulse*8,1,24+pulse*8)),[1,.82,.25],{emis:1,a:.45});
+    drawMesh(G3.mCone,chain(M4.T(t.x,62+pulse*8,t.y),M4.Rz(Math.PI),M4.S(7,13,7)),[1,.85,.3],{emis:1,a:.95});
+  }
+  gl.depthMask(true);gl.disable(gl.BLEND);
+  if(!S.steps)return;
+  if(night){}
+  if(S.hurtFlash>0){cx.fillStyle=`rgba(160,0,0,${S.hurtFlash})`;cx.fillRect(0,0,VW,VH)}
+  for(const[x,z,n,done]of labels){const d=Math.hypot(x-P.x,z-P.y);if(d>420)continue;const p=project(x,50,z);if(!p)continue;
+    cx.font='600 12px Cinzel,serif';const w=cx.measureText(n).width+10;cx.fillStyle='rgba(20,12,9,.72)';cx.fillRect(p.x-w/2,p.y-16,w,16);cx.fillStyle=done?'#a89a80':'#ffe9b8';cx.textAlign='center';cx.fillText(n,p.x,p.y-4)}
+  drawHUD(tg);
+  if(joy.id!==null){cx.strokeStyle='rgba(255,230,180,.5)';cx.lineWidth=2;cx.beginPath();cx.arc(joy.ox,joy.oy,50,0,7);cx.stroke();cx.fillStyle='rgba(255,230,180,.45)';cx.beginPath();cx.arc(joy.ox+joy.x*50,joy.oy+joy.y*50,20,0,7);cx.fill()}
+}
+function drawHUD(tg){
+  const pad=12;
+  cx.fillStyle='rgba(20,12,9,.72)';cx.fillRect(pad,pad,150,62);
+  cx.fillStyle='#ffe08a';cx.font='800 18px Cinzel,serif';cx.textAlign='left';cx.fillText('HS '+fmt(S.purse),pad+8,pad+22);
+  cx.font='600 10px Cinzel,serif';cx.fillStyle='#e5d6b6';cx.fillText('FAMA',pad+8,pad+38);cx.fillText('HEALTH',pad+8,pad+53);
+  cx.fillStyle='#3a2a1e';cx.fillRect(pad+58,pad+31,82,8);cx.fillRect(pad+58,pad+46,82,8);
+  cx.fillStyle='#6fbf5a';cx.fillRect(pad+58,pad+31,82*S.fama/100,8);cx.fillStyle='#d23a2a';cx.fillRect(pad+58,pad+46,82*P.hp/100,8);
+  const mw=mini.width,mh=mini.height,mx=VW-mw-pad,my=pad,ms=.06;
+  cx.globalAlpha=.9;cx.drawImage(mini,mx,my);cx.globalAlpha=1;cx.strokeStyle='#b8862f';cx.lineWidth=2;cx.strokeRect(mx,my,mw,mh);
+  for(const t of tg){cx.fillStyle=t.red?'#ff5a40':'#ffcd3c';cx.beginPath();cx.arc(mx+t.x*ms,my+t.y*ms,3.2,0,7);cx.fill()}
+  cx.save();cx.translate(mx+P.x*ms,my+P.y*ms);cx.rotate(camYaw);cx.fillStyle='rgba(255,255,255,.25)';cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,22,-.5,.5);cx.fill();
+  cx.rotate(P.dir-camYaw);cx.fillStyle='#fff';cx.strokeStyle='#a3262a';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(6,0);cx.lineTo(-4,-4);cx.lineTo(-4,4);cx.closePath();cx.fill();cx.stroke();cx.restore();
+  const st=S.step;let obj=st&&st.obj||'';
+  if(st&&st.type==='visits')obj+=` (${S.visits.filter(v=>v.done).length}/${S.visits.length})`;
+  if(st&&st.type==='chase')obj+=` (${S.thieves.filter(t=>!t.caught).length} left)`;
+  if(st&&st.type==='auction'){const A=S.auc;obj=A.first?'Go to Sulpicianus at the headquarters.':(A.turn==='J'?`Climb to the wall: report Sulpicianus's bid to Julianus.`:`Run to Sulpicianus: report Julianus's bid.`);if(A.t<99)obj+=`  ⏳ ${Math.max(0,Math.ceil(A.t))}`}
+  if(st&&st.type==='go'&&S.timer>0)obj+=`  ⏳ ${Math.ceil(S.timer)}`;
+  let y0=Math.max(pad+70,mh+pad+10);
+  if(obj&&!paused()){cx.font='600 15px Alegreya,serif';const lines=wrap(obj,Math.min(560,VW-24));
+    const w=Math.max(...lines.map(l=>cx.measureText(l).width))+20;cx.fillStyle='rgba(20,12,9,.78)';cx.fillRect(VW/2-w/2,y0,w,lines.length*19+10);
+    cx.fillStyle='#ffe9b8';cx.textAlign='center';lines.forEach((l,i)=>cx.fillText(l,VW/2,y0+19+i*19));y0+=lines.length*19+18}
+  if(tg.length&&!paused()){let best=null,bd=1e9;for(const t of tg){const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;best=t}}
+    if(bd>70){const rel=angDiff(Math.atan2(best.y-P.y,best.x-P.x),camYaw);cx.save();cx.translate(VW/2,y0+22);cx.rotate(rel);
+      cx.fillStyle=best.red?'#ff5a40':'#ffcd3c';cx.strokeStyle='#2a1a0c';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,-18);cx.lineTo(12,10);cx.lineTo(0,4);cx.lineTo(-12,10);cx.closePath();cx.fill();cx.stroke();cx.restore();
+      cx.font='600 12px Cinzel,serif';cx.fillStyle='#ffe9b8';cx.textAlign='center';cx.fillText(Math.round(bd/20)+' paces',VW/2,y0+48)}}
+  if(zoneT>0&&zoneName){cx.globalAlpha=Math.min(1,zoneT);cx.textAlign='right';cx.font=`800 ${Math.min(26,VW/16)}px Cinzel,serif`;cx.lineWidth=4;cx.strokeStyle='rgba(20,12,9,.85)';
+    const zy=VH-Math.max(130,VH*.2);cx.strokeText(zoneName,VW-18,zy);cx.fillStyle='#f6e2b0';cx.fillText(zoneName,VW-18,zy);cx.globalAlpha=1}
+  cx.textAlign='center';cx.font='800 16px Cinzel,serif';
+  toasts.slice(-4).forEach((t,i)=>{cx.globalAlpha=Math.min(1,t.life);cx.fillStyle='rgba(0,0,0,.55)';const w=cx.measureText(t.t).width+16;cx.fillRect(VW/2-w/2,VH*.62+i*26-17,w,24);cx.fillStyle=t.c;cx.fillText(t.t,VW/2,VH*.62+i*26);cx.globalAlpha=1});
+  if(S.banner){const a=Math.min(1,S.banner.t,3.2-S.banner.t+.3);cx.globalAlpha=Math.max(0,a);cx.fillStyle='rgba(20,12,9,.6)';cx.fillRect(0,VH*.36,VW,86);
+    cx.fillStyle='#d8a84a';cx.font='600 13px Cinzel,serif';cx.fillText('MISSION',VW/2,VH*.36+26);
+    cx.fillStyle='#fff1d0';cx.font=`800 ${Math.min(36,VW/14)}px Cinzel,serif`;cx.fillText(S.banner.text,VW/2,VH*.36+66);cx.globalAlpha=1}
+  if(S.flash){cx.fillStyle='rgba(60,0,0,.55)';cx.fillRect(0,0,VW,VH);cx.fillStyle='#ff5a40';cx.font=`800 ${Math.min(64,VW/7)}px Cinzel,serif`;cx.fillText(S.flash.text,VW/2,VH/2)}
+}
+function wrap(t,w){const out=[];let line='';for(const word of t.split(' ')){const tr=line?line+' '+word:word;if(cx.measureText(tr).width>w-20&&line){out.push(line);line=word}else line=tr}out.push(line);return out}
+
+/* ================= LOOP ================= */
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(S.steps)update(dt);try{render()}catch(err){console.error(err)}requestAnimationFrame(loop)}
+if(!gl){showCard({kicker:'Sorry',title:'3D not available',body:['This browser could not start WebGL, which the 3D city needs. Try Chrome, Safari or Edge with hardware acceleration on.'],buttons:[]})}
+else{glInit();buildWorld(1);menu();requestAnimationFrame(loop)}
+window.__G={S:()=>S,P,startLevel,next,nextLine,targets,cam:()=>camYaw};
+}
+</script>
+</body>
+</html>
